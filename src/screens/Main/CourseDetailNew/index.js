@@ -355,6 +355,14 @@ const CourseDetialNew = () => {
         if (cancelled) {
           return;
         }
+        console.log('body',{
+          type: 'get_data',
+          table_name: 'lesson',
+          lesson_id: String(activeLessonId),
+          course_id: String(activeCourseId),
+          user_id: token,
+          is_study: '1',
+        });
         console.log('response', response);
         const rows = getLessonRowsFromResponse(response);
         setLesson(rows[0] ?? null);
