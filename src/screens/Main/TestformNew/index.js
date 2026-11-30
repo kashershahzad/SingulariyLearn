@@ -53,36 +53,18 @@ const renderTestHeader = (
 );
 
 /**
- * question_timer from courses/lessons API is per-question seconds.
- * Also supports mm:ss strings.
+ * Parse a single timer value (number / "15" / "mm:ss") into positive seconds.
+ * Returns 0 when missing or non-positive.
  */
-const extractQuestionTimerSeconds = source => {
-  if (source == null) {
+const parseTimerValueSeconds = value => {
+  if (value == null || value === '') {
+    return 0;
+  }
+  if (typeof value === 'object') {
     return 0;
   }
 
-  if (typeof source === 'object' && !Array.isArray(source)) {
-    if (
-      source.timer_seconds != null ||
-      source.time_limit_seconds != null
-    ) {
-      const sec = Number(source.timer_seconds ?? source.time_limit_seconds);
-      return Number.isFinite(sec) && sec > 0 ? Math.round(sec) : 0;
-    }
-    const nested =
-      source.question_timer ??
-      source.timer ??
-      source.time_limit ??
-      source.mock_timer ??
-      source.test_timer ??
-      source.duration;
-    if (nested == null) {
-      return 0;
-    }
-    return extractQuestionTimerSeconds(nested);
-  }
-
-  const raw = String(source).trim();
+  const raw = String(value).trim();
   if (!raw) {
     return 0;
   }
@@ -90,13 +72,12 @@ const extractQuestionTimerSeconds = source => {
   if (raw.includes(':')) {
     const parts = raw.split(':').map(Number);
     if (parts.length === 2 && parts.every(n => Number.isFinite(n))) {
-      return Math.max(0, Math.round(parts[0] * 60 + parts[1]));
+      const sec = Math.round(parts[0] * 60 + parts[1]);
+      return sec > 0 ? sec : 0;
     }
     if (parts.length === 3 && parts.every(n => Number.isFinite(n))) {
-      return Math.max(
-        0,
-        Math.round(parts[0] * 3600 + parts[1] * 60 + parts[2]),
-      );
+      const sec = Math.round(parts[0] * 3600 + parts[1] * 60 + parts[2]);
+      return sec > 0 ? sec : 0;
     }
   }
 
@@ -105,6 +86,40 @@ const extractQuestionTimerSeconds = source => {
     return 0;
   }
   return Math.round(num);
+};
+
+/**
+ * Per-question seconds from question object.
+ * Prefer `timer` (e.g. "15") over `question_timer` which is often 0.
+ * Also supports mm:ss strings.
+ */
+const extractQuestionTimerSeconds = source => {
+  if (source == null) {
+    return 0;
+  }
+
+  if (typeof source === 'object' && !Array.isArray(source)) {
+    // Prefer explicit per-question `timer` first — API often sends question_timer: 0
+    const candidates = [
+      source.timer,
+      source.timer_seconds,
+      source.time_limit_seconds,
+      source.question_timer,
+      source.time_limit,
+      source.mock_timer,
+      source.test_timer,
+      source.duration,
+    ];
+    for (const candidate of candidates) {
+      const sec = parseTimerValueSeconds(candidate);
+      if (sec > 0) {
+        return sec;
+      }
+    }
+    return 0;
+  }
+
+  return parseTimerValueSeconds(source);
 };
 
 const formatCountdown = totalSeconds => {
@@ -535,6 +550,7 @@ const buildUiQuestions = (parsedList, currentLanguage) => {
         useGridForOptions,
         correctAnswerIndex: ci,
         isBookmarked: isBookmarkedFlag(parsed.is_bookmarked),
+        timerSeconds: extractQuestionTimerSeconds(parsed),
         audioByLang: (() => {
           try {
             return parsed.audio ? JSON.parse(parsed.audio) : null;
@@ -544,31 +560,6 @@ const buildUiQuestions = (parsedList, currentLanguage) => {
         })(),
       };
     });
-};
-
-const LANG_FALLBACK_NAMES = {
-  en: 'English',
-  ur: 'Urdu',
-  es: 'Spanish',
-  spanish: 'Spanish',
-  fr: 'French',
-  ar: 'Arabic',
-  arabic: 'Arabic',
-  hi: 'Hindi',
-  hindi: 'Hindi',
-  fa: 'Farsi',
-  farsi: 'Farsi',
-  persian: 'Farsi',
-  ps: 'Pashto',
-  pashto: 'Pashto',
-  pa: 'Punjabi',
-  punjabi: 'Punjabi',
-  'pa-arab': 'Punjabi',
-  'pa-guru': 'Punjabi (Gurmukhi)',
-  punjabi_gu: 'Punjabi (Gurmukhi)',
-  punjabi_gurmukhi: 'Punjabi (Gurmukhi)',
-  gurmukhi: 'Punjabi (Gurmukhi)',
-  zh: 'Chinese',
 };
 
 /** Resolve text from a byLang map using case/alias-tolerant keys */
@@ -861,24 +852,21 @@ const TestformNew = () => {
         flex: 1,
         minWidth: 0,
       },
-      langChip: {
+      timerChip: {
         flexDirection: 'row',
         alignItems: 'center',
-        flexShrink: 1,
-        maxWidth: 148,
-        minWidth: 0,
+        flexShrink: 0,
         backgroundColor: '#FFFFFF',
         borderRadius: 999,
         borderWidth: 1,
         borderColor: '#D6E8F5',
-        paddingHorizontal: 10,
+        paddingHorizontal: 12,
         paddingVertical: 7,
+        gap: 6,
       },
-      langChipLabelWrap: {
-        flexShrink: 1,
-        minWidth: 0,
-        marginLeft: 5,
-        marginRight: 2,
+      timerChipUrgent: {
+        borderColor: '#FECACA',
+        backgroundColor: '#FEF2F2',
       },
       metaRow: {
         marginTop: 16,
@@ -1020,33 +1008,6 @@ const TestformNew = () => {
         alignItems: 'center',
         justifyContent: 'center',
       },
-      langModalCard: {
-        backgroundColor: '#FFFFFF',
-        borderRadius: 16,
-        padding: 16,
-        maxHeight: SCREEN_HEIGHT * 0.55,
-      },
-      langModalRow: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        paddingVertical: 12,
-        borderBottomWidth: 1,
-        borderBottomColor: '#F1F5F9',
-      },
-      langCheck: {
-        width: 22,
-        height: 22,
-        borderRadius: 6,
-        borderWidth: 1.5,
-        borderColor: '#CBD5E1',
-        alignItems: 'center',
-        justifyContent: 'center',
-        marginRight: 12,
-      },
-      langCheckActive: {
-        backgroundColor: '#0298EF',
-        borderColor: '#0298EF',
-      },
       studyFooterRow: {
         flexDirection: 'row',
         justifyContent: 'space-between',
@@ -1090,9 +1051,6 @@ const TestformNew = () => {
     is_mockup,
     is_study,
     bookmarkReview,
-    timer: routeTimer,
-    time_limit: routeTimeLimit,
-    question_timer: routeQuestionTimer,
     questionId: bookmarkQuestionIdParam,
     bookmarkQuestion: bookmarkQuestionRaw,
   } = route.params || {};
@@ -1104,9 +1062,6 @@ const TestformNew = () => {
     is_study === '1' || is_study === 1 || is_study === true;
   const isBookmarkReview =
     bookmarkReview === true || bookmarkReview === 1 || bookmarkReview === '1';
-  const routeTimerSeconds = extractQuestionTimerSeconds(
-    routeQuestionTimer ?? routeTimer ?? routeTimeLimit,
-  );
   const questionsLangCode = toApiLanguageCode(currentLanguage);
 
   const [questionsUi, setQuestionsUi] = useState([]);
@@ -1118,26 +1073,21 @@ const TestformNew = () => {
   const [selectedOption, setSelectedOption] = useState(null);
   const [showOptionFeedback, setShowOptionFeedback] = useState(false);
   const [continueHoldActive, setContinueHoldActive] = useState(false);
-  const [mockTimeLeft, setMockTimeLeft] = useState(() =>
-    isMockupTest && routeTimerSeconds > 0 ? routeTimerSeconds : 0,
-  );
+  const [questionTimeLeft, setQuestionTimeLeft] = useState(0);
   const continueHoldTimerRef = useRef(null);
-  const mockTimerExpiredRef = useRef(false);
-  const mockQuestionDurationRef = useRef(
-    isMockupTest && routeTimerSeconds > 0 ? routeTimerSeconds : 0,
-  );
+  const questionTimerExpiredRef = useRef(false);
   const handleSkipRef = useRef(null);
+  const handleContinueRef = useRef(null);
+  const selectedOptionRef = useRef(null);
   const submitLessonQuestionnaireRef = useRef(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [audioDuration, setAudioDuration] = useState(0);
   const [audioCurrentTime, setAudioCurrentTime] = useState(0);
   const [imageZoomVisible, setImageZoomVisible] = useState(false);
-  const [availableLanguages, setAvailableLanguages] = useState([]);
-  const [selectedLangCodes, setSelectedLangCodes] = useState(() => {
-    const code = String(currentLanguage || 'en').toLowerCase();
-    return code === 'en' ? ['en'] : ['en', code];
-  });
-  const [langModalVisible, setLangModalVisible] = useState(false);
+  // Single display language = app language code (no bilingual UI)
+  const [selectedLangCodes, setSelectedLangCodes] = useState(() => [
+    String(currentLanguage || 'en').toLowerCase(),
+  ]);
   const audioRef = useRef(null);
   const allAnswersRef = useRef([]);
   const questionsUiRef = useRef([]);
@@ -1157,125 +1107,32 @@ const TestformNew = () => {
   }, [totalQuestions]);
 
   useEffect(() => {
-    let cancelled = false;
-    const fetchLanguages = async () => {
-      try {
-        const result = await ApiRequest({
-          type: 'get_data',
-          table_name: 'languages',
-        });
-        if (cancelled) {
-          return;
-        }
-        const list = (result?.data?.data || []).map(item => {
-          const code = String(
-            item.lang_code ?? item.code ?? item.id ?? 'en',
-          ).toLowerCase();
-          return {
-            code,
-            title:
-              item.language ||
-              item.name ||
-              item.title ||
-              LANG_FALLBACK_NAMES[code] ||
-              code.toUpperCase(),
-          };
-        });
-        const unique = [];
-        const seen = new Set();
-        list.forEach(item => {
-          if (!item.code || seen.has(item.code)) {
-            return;
-          }
-          seen.add(item.code);
-          unique.push(item);
-        });
-        if (!unique.some(l => l.code === 'en')) {
-          unique.unshift({code: 'en', title: 'English'});
-        }
-        setAvailableLanguages(unique);
-        setSelectedLangCodes(prev => {
-          const valid = prev.filter(code =>
-            unique.some(l => l.code === code),
-          );
-          if (valid.length > 1) {
-            return valid;
-          }
-          const hasEn = unique.some(l => l.code === 'en');
-          const hasUr = unique.some(l => l.code === 'ur');
-          if (hasEn && hasUr) {
-            return ['en', 'ur'];
-          }
-          const appLang = String(currentLanguage || 'en').toLowerCase();
-          if (unique.some(l => l.code === appLang) && appLang !== 'en' && hasEn) {
-            return ['en', appLang];
-          }
-          if (valid.length) {
-            return valid;
-          }
-          return hasEn ? ['en'] : unique[0] ? [unique[0].code] : ['en'];
-        });
-      } catch (error) {
-        console.error('languages fetch error:', error);
-        if (!cancelled) {
-          setAvailableLanguages([
-            {code: 'en', title: 'English'},
-            {code: 'ur', title: 'Urdu'},
-          ]);
-        }
-      }
-    };
-    fetchLanguages();
-    return () => {
-      cancelled = true;
-    };
+    const code = String(currentLanguage || 'en').toLowerCase();
+    setSelectedLangCodes([code]);
   }, [currentLanguage]);
-
-  const selectedLanguageLabel = useMemo(() => {
-    if (!selectedLangCodes.length) {
-      return 'Language';
-    }
-    const names = selectedLangCodes.map(code => {
-      const match = availableLanguages.find(l => l.code === code);
-      return match?.title || LANG_FALLBACK_NAMES[code] || code.toUpperCase();
-    });
-    // Keep chip compact — avoid overflow when 3+ languages selected
-    if (names.length === 1) {
-      return names[0];
-    }
-    if (names.length === 2) {
-      return `${names[0]} + ${names[1]}`;
-    }
-    return `${names[0]} +${names.length - 1}`;
-  }, [selectedLangCodes, availableLanguages]);
 
   const primaryLangCode = selectedLangCodes[0] || 'en';
   const secondaryLangCodes = selectedLangCodes.slice(1);
-
-  const toggleDisplayLanguage = useCallback(code => {
-    setSelectedLangCodes(prev => {
-      if (prev.includes(code)) {
-        if (prev.length === 1) {
-          return prev;
-        }
-        return prev.filter(c => c !== code);
-      }
-      return [...prev, code];
-    });
-  }, []);
 
   const getPromptForLang = useCallback((question, lang) => {
     if (!question || !lang) {
       return '';
     }
-    return pickLocalizedText(question.promptByLang || {}, lang);
+    return (
+      pickLocalizedText(question.promptByLang || {}, lang) ||
+      pickLocalizedText(question.promptByLang || {}, 'en') ||
+      String(question.prompt || '').trim()
+    );
   }, []);
 
   const getOptionTextForLang = useCallback((option, lang) => {
     if (!option || !lang) {
       return '';
     }
-    const text = pickLocalizedText(option.textsByLang || {}, lang);
+    const text =
+      pickLocalizedText(option.textsByLang || {}, lang) ||
+      pickLocalizedText(option.textsByLang || {}, 'en') ||
+      String(option.title || '').trim();
     return text && !isUrlLikeText(text) ? text : '';
   }, []);
 
@@ -1457,40 +1314,6 @@ const TestformNew = () => {
         }
         let apiData = normalizeQuestionsArray(response?.data?.data);
         let apiTotalQuestions = extractTotalQuestions(response);
-        const apiTimerSeconds = extractQuestionTimerSeconds(response?.data);
-        if (isMockupTest) {
-          let nextTimer = apiTimerSeconds || routeTimerSeconds;
-          // Course mock: if questions payload has no timer, load course.question_timer
-          if (nextTimer <= 0 && activeCourseId && activeCourseId !== '0') {
-            try {
-              const courseRes = await ApiRequest({
-                type: 'get_data',
-                table_name: 'courses',
-                id: String(activeCourseId),
-                user_id: String(token),
-              });
-              const courseRow = Array.isArray(courseRes?.data?.data)
-                ? courseRes.data.data[0]
-                : courseRes?.data?.data;
-              nextTimer = extractQuestionTimerSeconds(courseRow);
-            } catch {
-              // keep nextTimer as-is
-            }
-          }
-          console.log('mock question timer seconds', nextTimer, {
-            api: apiTimerSeconds,
-            route: routeTimerSeconds,
-            raw:
-              response?.data?.question_timer ??
-              response?.data?.timer ??
-              response?.data?.time_limit,
-          });
-          mockTimerExpiredRef.current = false;
-          mockQuestionDurationRef.current = nextTimer > 0 ? nextTimer : 0;
-          if (nextTimer > 0) {
-            setMockTimeLeft(nextTimer);
-          }
-        }
 
         if (isMockupTest && apiData.length < 2) {
           const retryResponse = await ApiRequest({
@@ -1561,7 +1384,6 @@ const TestformNew = () => {
     isBookmarkReview,
     bookmarkQuestionIdParam,
     bookmarkQuestionRaw,
-    routeTimerSeconds,
     questionsLangCode,
   ]);
 
@@ -1675,12 +1497,6 @@ const TestformNew = () => {
     [questionsUi, questionIndex],
   );
 
-  // Always show full languages API list (not filtered by current question keys)
-  const languagesForPicker = useMemo(
-    () => availableLanguages,
-    [availableLanguages],
-  );
-
   const primaryAudioUri = useMemo(() => {
     if (!currentQuestion) {
       return null;
@@ -1732,6 +1548,8 @@ const TestformNew = () => {
       setImageZoomVisible(false);
       audioRef.current?.seek?.(0);
       questionStartedAtRef.current = Date.now();
+      questionTimerExpiredRef.current = false;
+      setQuestionTimeLeft(0);
       return;
     }
 
@@ -1742,12 +1560,15 @@ const TestformNew = () => {
     setImageZoomVisible(false);
     audioRef.current?.seek?.(0);
     questionStartedAtRef.current = Date.now();
-    // Per-question mock timer: reset countdown on every question
-    if (isMockupTest && mockQuestionDurationRef.current > 0) {
-      mockTimerExpiredRef.current = false;
-      setMockTimeLeft(mockQuestionDurationRef.current);
+    // Per-question timer from questions array (practice + mockup)
+    const secs = Number(currentQuestion?.timerSeconds) || 0;
+    questionTimerExpiredRef.current = false;
+    if (!isStudyMode && secs > 0) {
+      setQuestionTimeLeft(secs);
+    } else {
+      setQuestionTimeLeft(0);
     }
-  }, [questionIndex, currentQuestion?.id, isStudyMode, isMockupTest]);
+  }, [questionIndex, currentQuestion?.id, currentQuestion?.timerSeconds, isStudyMode]);
 
   const saveQuestionAnswer = async ({
     questionId,
@@ -1862,26 +1683,42 @@ const TestformNew = () => {
 
   submitLessonQuestionnaireRef.current = submitLessonQuestionnaire;
 
-  const handleMockTimerExpired = useCallback(async () => {
-    if (!isMockupTest || mockTimerExpiredRef.current || submitLoading) {
+  const handleQuestionTimerExpired = useCallback(async () => {
+    if (
+      isStudyMode ||
+      questionTimerExpiredRef.current ||
+      submitLoading ||
+      continueHoldActive
+    ) {
       return;
     }
-    mockTimerExpiredRef.current = true;
+    questionTimerExpiredRef.current = true;
     ToastMessage(t('screens.test.timeUp'), 'error');
-    // Skip unanswered question and advance (submits on last question)
-    await handleSkipRef.current?.();
-  }, [isMockupTest, submitLoading]);
+    // If answered, submit & advance; otherwise skip
+    if (selectedOptionRef.current != null) {
+      await handleContinueRef.current?.();
+    } else {
+      await handleSkipRef.current?.();
+    }
+  }, [isStudyMode, submitLoading, continueHoldActive, t]);
 
   useEffect(() => {
-    if (!isMockupTest || loading || submitLoading || mockTimeLeft <= 0) {
+    if (
+      isStudyMode ||
+      loading ||
+      submitLoading ||
+      continueHoldActive ||
+      showOptionFeedback ||
+      questionTimeLeft <= 0
+    ) {
       return undefined;
     }
 
     const id = setInterval(() => {
-      setMockTimeLeft(prev => {
+      setQuestionTimeLeft(prev => {
         if (prev <= 1) {
           clearInterval(id);
-          handleMockTimerExpired();
+          handleQuestionTimerExpired();
           return 0;
         }
         return prev - 1;
@@ -1890,18 +1727,25 @@ const TestformNew = () => {
 
     return () => clearInterval(id);
   }, [
-    isMockupTest,
+    isStudyMode,
     loading,
     submitLoading,
-    mockTimeLeft > 0,
+    continueHoldActive,
+    showOptionFeedback,
+    questionTimeLeft > 0,
     questionIndex,
-    handleMockTimerExpired,
+    handleQuestionTimerExpired,
   ]);
 
-  const mockTimerLabel =
-    isMockupTest && mockTimeLeft > 0 ? formatCountdown(mockTimeLeft) : null;
-  const mockTimerColor =
-    mockTimeLeft > 0 && mockTimeLeft <= 60 ? '#E5484D' : undefined;
+  const questionTimerActive =
+    !isStudyMode &&
+    Number(currentQuestion?.timerSeconds) > 0 &&
+    questionTimeLeft > 0;
+  const questionTimerLabel = questionTimerActive
+    ? formatCountdown(questionTimeLeft)
+    : null;
+  const questionTimerUrgent =
+    questionTimerActive && questionTimeLeft <= 10;
 
   const isQuestionBookmarked = isBookmarkedFlag(currentQuestion?.isBookmarked);
 
@@ -2005,6 +1849,7 @@ const TestformNew = () => {
   };
 
   handleSkipRef.current = handleSkip;
+  selectedOptionRef.current = selectedOption;
 
   const handleContinue = async () => {
     if (submitLoading || continueHoldActive || loadingMoreRef.current) {
@@ -2142,6 +1987,8 @@ const TestformNew = () => {
     audioDuration > 0 ? audioCurrentTime / audioDuration : 0;
   const playedBars = Math.round(playedProgress * WAVE_BARS_COUNT);
 
+  handleContinueRef.current = handleContinue;
+
   if (loading) {
     return (
       <ScreenWrapper
@@ -2152,8 +1999,8 @@ const TestformNew = () => {
               ? 'screens.test.bookmarkedQuestion'
               : lessonName || 'screens.test.practice',
             isBookmarkReview,
-            mockTimerLabel,
-            mockTimerColor,
+            null,
+            undefined,
             Boolean(lessonName) && !isBookmarkReview,
           )
         }>
@@ -2181,8 +2028,8 @@ const TestformNew = () => {
               ? 'screens.test.bookmarkedQuestion'
               : lessonName || 'screens.test.practice',
             isBookmarkReview,
-            mockTimerLabel,
-            mockTimerColor,
+            null,
+            undefined,
             Boolean(lessonName) && !isBookmarkReview,
           )
         }>
@@ -2217,8 +2064,8 @@ const TestformNew = () => {
           renderTestHeader(
             lessonName || 'screens.test.practice',
             isBookmarkReview,
-            mockTimerLabel,
-            mockTimerColor,
+            null,
+            undefined,
             Boolean(lessonName),
           )
         }>
@@ -2420,8 +2267,8 @@ const TestformNew = () => {
             ? 'screens.test.mockMode'
             : 'screens.test.practice',
           isBookmarkReview,
-          mockTimerLabel,
-          mockTimerColor,
+          null,
+          undefined,
           Boolean(lessonName) && !isBookmarkReview,
         )
       }>
@@ -2463,33 +2310,27 @@ const TestformNew = () => {
               />
             </View>
           </View>
-          <TouchableOpacity
-            activeOpacity={0.85}
-            onPress={() => setLangModalVisible(true)}
-            style={styles.langChip}>
-            <Icons
-              family="Ionicons"
-              name="globe-outline"
-              size={14}
-              color="#0298EF"
-            />
-            <View style={styles.langChipLabelWrap}>
+          {questionTimerLabel ? (
+            <View
+              style={[
+                styles.timerChip,
+                questionTimerUrgent && styles.timerChipUrgent,
+              ]}>
+              <Icons
+                family="Ionicons"
+                name="time-outline"
+                size={14}
+                color={questionTimerUrgent ? '#E5484D' : '#0298EF'}
+              />
               <CustomText
-                label={selectedLanguageLabel}
-                fontSize={11}
-                fontFamily={fonts.jakartaSemiBold}
-                color={colors.textPrimary}
-                numberOfLines={1}
+                label={questionTimerLabel}
+                fontSize={12}
+                fontFamily={fonts.jakartaBold}
+                color={questionTimerUrgent ? '#E5484D' : colors.textPrimary}
                 removeTranslation
               />
             </View>
-            <Icons
-              family="Ionicons"
-              name="chevron-down"
-              size={14}
-              color="#64748B"
-            />
-          </TouchableOpacity>
+          ) : null}
         </View>
 
         <CustomText
@@ -2901,69 +2742,6 @@ const TestformNew = () => {
         ) : null}
       </View>
 
-      <CustomModal
-        isVisible={langModalVisible}
-        onDisable={() => setLangModalVisible(false)}
-        mainMargin={24}>
-        <View style={styles.langModalCard}>
-          <CustomText
-            label="screens.test.displayLanguages"
-            fontSize={18}
-            fontFamily={fonts.jakartaBold}
-            color={colors.textPrimary}
-            marginBottom={4}
-          />
-          <CustomText
-            label="screens.test.displayLanguagesSubtitle"
-            fontSize={13}
-            fontFamily={fonts.jakartaRegular}
-            color={colors.textMuted}
-            marginBottom={8}
-          />
-          <ScrollView showsVerticalScrollIndicator={false}>
-            {languagesForPicker.map(lang => {
-              const active = selectedLangCodes.includes(lang.code);
-              return (
-                <TouchableOpacity
-                  key={lang.code}
-                  activeOpacity={0.85}
-                  onPress={() => toggleDisplayLanguage(lang.code)}
-                  style={styles.langModalRow}>
-                  <View
-                    style={[
-                      styles.langCheck,
-                      active && styles.langCheckActive,
-                    ]}>
-                    {active ? (
-                      <Icons
-                        family="Ionicons"
-                        name="checkmark"
-                        size={14}
-                        color="#FFFFFF"
-                      />
-                    ) : null}
-                  </View>
-                  <CustomText
-                    label={lang.title}
-                    fontSize={15}
-                    fontFamily={fonts.jakartaMedium}
-                    color={colors.textPrimary}
-                    removeTranslation
-                  />
-                </TouchableOpacity>
-              );
-            })}
-          </ScrollView>
-          <CustomButton
-            title="screens.test.done"
-            marginTop={12}
-            height={48}
-            borderRadius={10}
-            backgroundColor="#0298EF"
-            onPress={() => setLangModalVisible(false)}
-          />
-        </View>
-      </CustomModal>
     </ScreenWrapper>
   );
 };
