@@ -5,10 +5,40 @@ import {useTranslation} from 'react-i18next';
 import CustomText from '../../../components/CustomText';
 import Icons from '../../../components/Icons';
 import fonts from '../../../assets/fonts';
+import {useTheme, useThemedStyles} from '../../../theme/useTheme';
 
 const CoursesCompletedCard = ({count = 0, label}) => {
   const {t} = useTranslation();
+  const {colors} = useTheme();
   const resolvedLabel = label || t('screens.stats.coursesCompleted');
+  const styles = useThemedStyles(c =>
+    StyleSheet.create({
+      card: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        backgroundColor: c.card,
+        borderRadius: 16,
+        borderWidth: 1,
+        borderColor: c.border,
+        padding: 20,
+        marginBottom: 16,
+      },
+      textCol: {
+        flex: 1,
+        paddingRight: 12,
+      },
+      iconWrap: {
+        width: 48,
+        height: 48,
+        borderRadius: 12,
+        backgroundColor: c.accentBg,
+        alignItems: 'center',
+        justifyContent: 'center',
+        marginTop: 30,
+      },
+    }),
+  );
 
   return (
     <View style={styles.card}>
@@ -17,7 +47,7 @@ const CoursesCompletedCard = ({count = 0, label}) => {
           label={resolvedLabel}
           fontSize={12}
           fontFamily={fonts.jakartaSemiBold}
-          color="#6A6A6A"
+          color={colors.textMuted}
           letterSpacing={0.8}
           removeTranslation
         />
@@ -25,42 +55,17 @@ const CoursesCompletedCard = ({count = 0, label}) => {
           label={String(count)}
           fontSize={40}
           fontFamily={fonts.jakartaBold}
-          color="#0298EF"
+          color={colors.accent}
           lineHeight={48}
           marginTop={8}
           removeTranslation
         />
       </View>
       <View style={styles.iconWrap}>
-        <Icons family="Ionicons" name="school" size={22} color="#0298EF" />
+        <Icons family="Ionicons" name="school" size={22} color={colors.accent} />
       </View>
     </View>
   );
 };
 
 export default CoursesCompletedCard;
-
-const styles = StyleSheet.create({
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    backgroundColor: '#F5F2FF',
-    borderRadius: 16,
-    padding: 20,
-    marginBottom: 16,
-  },
-  textCol: {
-    flex: 1,
-    paddingRight: 12,
-  },
-  iconWrap: {
-    width: 48,
-    height: 48,
-    borderRadius: 12,
-    backgroundColor: '#DDE9FE',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 30,
-  },
-});

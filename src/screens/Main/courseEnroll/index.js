@@ -19,6 +19,7 @@ import ImageFast from '../../../components/ImageFast';
 import {Images} from '../../../assets/images';
 import Icons from '../../../components/Icons';
 import {ApiRequest} from '../../../services/ApiRequest';
+import {useTheme, useThemedStyles} from '../../../theme/useTheme';
 
 const COURSE_META_CHIPS = [
   {id: 'duration', source: Images.duration, label: '12.5 Hours'},
@@ -103,6 +104,8 @@ const hasCourseAccess = course =>
 
 const CourseEnroll = () => {
   const {t} = useTranslation();
+  const {colors} = useTheme();
+  const styles = useThemedStyles(createCourseEnrollStyles);
   const [expandedLessonId, setExpandedLessonId] = useState(null);
   const [lessons, setLessons] = useState([]);
   const [loadingLessons, setLoadingLessons] = useState(false);
@@ -370,17 +373,11 @@ const CourseEnroll = () => {
           removeTranslation={hasAccess && Boolean(title)}
         />
       )}
-      backgroundColor="white"
       footerUnScrollable={
         hasAccess
           ? undefined
           : () => (
-        <View
-          style={{
-            backgroundColor: 'white',
-            paddingHorizontal: 16,
-            paddingVertical: 20,
-          }}>
+        <View style={styles.footerWrap}>
           <CustomButton
             title={
               formattedPrice
@@ -389,8 +386,8 @@ const CourseEnroll = () => {
                   })
                 : t('screens.courseEnroll.enrollNow')
             }
-            color={'white'}
-            backgroundColor={'#0298EF'}
+            color={colors.textOnAccent}
+            backgroundColor={colors.accent}
             borderRadius={999}
             height={68}
             fontSize={18}
@@ -420,21 +417,12 @@ const CourseEnroll = () => {
               style={styles.videoWrapper}
             />
           )}
-          {/* <View style={styles.tagPill}>
-            <CustomText
-              label={tag || 'MASTERCLASS • CREATIVE DIRECTION'}
-              removeTranslation
-              fontFamily={fonts.jakartaBold}
-              fontSize={12}
-              color={'#0298EF'}
-            />
-          </View> */}
           <CustomText
             label={title || t('screens.courseEnroll.fallbackTitle')}
             removeTranslation
             fontFamily={fonts.jakartaSemiBold}
             fontSize={32}
-            color={'#1B1B24'}
+            color={colors.textPrimary}
             marginTop={20}
           />
 
@@ -443,69 +431,16 @@ const CourseEnroll = () => {
             removeTranslation
             fontFamily={fonts.jakartaRegular}
             fontSize={16}
-            color={'#464555'}
+            color={colors.textSecondary}
             marginTop={10}
           />
-
-          {/* <CustomText
-            label="screens.courseEnroll.descriptionExtra"
-            fontFamily={fonts.jakartaRegular}
-            fontSize={16}
-            color={'#464555'}
-            marginTop={10}
-          /> */}
-
-          {/* <View style={styles.metaRow}>
-            {COURSE_META_CHIPS.map(item => (
-              <View key={item.id} style={styles.durationContainer}>
-                <ImageFast
-                  source={item.source}
-                  style={styles.metaIcon}
-                  resizeMode="contain"
-                />
-                <CustomText
-                  label={item.label}
-                  fontFamily={fonts.jakartaSemiBold}
-                  fontSize={16}
-                  color={'#1B1B24'}
-                />
-              </View>
-            ))}
-          </View> */}
-
-          {/* <CustomText
-            label="What you'll master"
-            fontFamily={fonts.jakartaSemiBold}
-            fontSize={20}
-            color={'#1B1B24'}
-            marginTop={20}
-          />
-          <View style={styles.masterList}>
-            {MASTER_ITEMS.map(item => (
-              <View key={item.id} style={styles.masterRow}>
-                <ImageFast
-                  source={Images.check}
-                  style={styles.checkIcon}
-                  resizeMode="contain"
-                />
-                <View style={styles.masterTextWrap}>
-                  <CustomText
-                    label={item.label}
-                    fontFamily={fonts.jakartaRegular}
-                    fontSize={16}
-                    color={'#464555'}
-                  />
-                </View>
-              </View>
-            ))}
-          </View> */}
 
           <View style={styles.curriculumHeaderRow}>
             <CustomText
               label="screens.courseEnroll.curriculum"
               fontFamily={fonts.jakartaExtraBold}
               fontSize={24}
-              color={'#1B1B24'}
+              color={colors.textPrimary}
             />
             <CustomText
               label={t('screens.courseEnroll.lessonsCount', {
@@ -514,20 +449,20 @@ const CourseEnroll = () => {
               removeTranslation
               fontFamily={fonts.jakartaBold}
               fontSize={14}
-              color={'#64748B'}
+              color={colors.textMuted}
             />
           </View>
 
           {loadingLessons ? (
             <View style={styles.loaderWrap}>
-              <ActivityIndicator size="large" color="#0298EF" />
+              <ActivityIndicator size="large" color={colors.accent} />
             </View>
           ) : lessons.length === 0 ? (
             <CustomText
               label="screens.courseEnroll.noLessons"
               fontFamily={fonts.jakartaRegular}
               fontSize={14}
-              color="#999999"
+              color={colors.textMuted}
               marginTop={16}
             />
           ) : (
@@ -552,7 +487,7 @@ const CourseEnroll = () => {
                             label={indexLabel}
                             fontFamily={fonts.jakartaBold}
                             fontSize={16}
-                            color={'#FFFFFF'}
+                            color={colors.textOnAccent}
                             removeTranslation
                           />
                         </View>
@@ -561,7 +496,7 @@ const CourseEnroll = () => {
                             label={lesson.title}
                             fontFamily={fonts.jakartaBold}
                             fontSize={18}
-                            color={'#1B1B24'}
+                            color={colors.textPrimary}
                             removeTranslation
                           />
                           {!!lesson.subtitle && (
@@ -569,7 +504,7 @@ const CourseEnroll = () => {
                               label={lesson.subtitle}
                               fontFamily={fonts.jakartaRegular}
                               fontSize={14}
-                              color={'#464555'}
+                              color={colors.textSecondary}
                               removeTranslation
                             />
                           )}
@@ -585,7 +520,11 @@ const CourseEnroll = () => {
                               : 'chevron-down'
                         }
                         size={26}
-                        color={hasAccess || isExpanded ? '#08A0F7' : '#464555'}
+                        color={
+                          hasAccess || isExpanded
+                            ? colors.accent
+                            : colors.textSecondary
+                        }
                       />
                     </View>
 
@@ -602,14 +541,16 @@ const CourseEnroll = () => {
                               label={action.label}
                               fontFamily={fonts.jakartaRegular}
                               fontSize={16}
-                              color={isLocked ? '#9AA4B2' : '#1B1B24'}
+                              color={
+                                isLocked ? colors.textMuted : colors.textPrimary
+                              }
                             />
                             {isLocked ? (
                               <Icons
                                 family="Ionicons"
                                 name="lock-closed-outline"
                                 size={22}
-                                color="#9AA4B2"
+                                color={colors.textMuted}
                               />
                             ) : null}
                           </Pressable>
@@ -629,133 +570,93 @@ const CourseEnroll = () => {
 
 export default CourseEnroll;
 
-const styles = StyleSheet.create({
-  pageScroll: {
-    flex: 1,
-    backgroundColor: '#EDF9FF',
-  },
-  pageScrollContent: {
-    flexGrow: 1,
-    paddingBottom: 40,
-  },
-  container: {
-    backgroundColor: '#EDF9FF',
-    paddingHorizontal: 16,
-    paddingBottom: 0,
-  },
-  videoWrapper: {
-    marginTop: 20,
-  },
-  coverImage: {
-    width: '100%',
-    height: 220,
-    borderRadius: 12,
-    marginTop: 20,
-  },
-  tagPill: {
-    backgroundColor: '#ADE1FF',
-    padding: 5,
-    borderRadius: 10,
-    marginTop: 15,
-    paddingHorizontal: 20,
-    alignSelf: 'flex-start',
-  },
-  metaRow: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    alignItems: 'center',
-    gap: 10,
-    marginTop: 10,
-  },
-  metaIcon: {
-    height: 12,
-    width: 12,
-  },
-  durationContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    alignSelf: 'flex-start',
-    gap: 10,
-    backgroundColor: '#D4EFFF',
-    padding: 10,
-    paddingHorizontal: 20,
-    borderRadius: 999,
-  },
-  checkIcon: {
-    width: 16,
-    height: 16,
-    marginTop: 8,
-  },
-  masterList: {
-    marginTop: 12,
-    gap: 14,
-  },
-  masterRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 10,
-  },
-  masterTextWrap: {
-    flex: 1,
-  },
-  curriculumHeaderRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginTop: 20,
-  },
-  loaderWrap: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 32,
-  },
-  curriculumList: {
-    marginTop: 16,
-    gap: 14,
-    marginBottom: 30,
-  },
-  curriculumCard: {
-    backgroundColor: '#F7F5FF',
-    borderRadius: 22,
-    paddingHorizontal: 16,
-    paddingVertical: 20,
-  },
-  curriculumCardActive: {
-    backgroundColor: '#DFF4FF',
-    borderWidth: 1,
-    borderColor: '#C8E8FF',
-  },
-  curriculumHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  curriculumLeft: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 14,
-    flex: 1,
-  },
-  indexBadge: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    backgroundColor: '#08A0F7',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  curriculumTextWrap: {
-    flex: 1,
-    gap: 2,
-  },
-  lessonList: {
-    marginTop: 16,
-    gap: 12,
-    paddingLeft: 74,
-  },
-  lessonRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-});
+const createCourseEnrollStyles = c =>
+  StyleSheet.create({
+    pageScroll: {
+      flex: 1,
+      backgroundColor: c.screenBgAlt,
+    },
+    pageScrollContent: {
+      flexGrow: 1,
+      paddingBottom: 40,
+    },
+    container: {
+      backgroundColor: c.screenBgAlt,
+      paddingHorizontal: 16,
+      paddingBottom: 0,
+    },
+    videoWrapper: {
+      marginTop: 20,
+    },
+    coverImage: {
+      width: '100%',
+      height: 220,
+      borderRadius: 12,
+      marginTop: 20,
+    },
+    footerWrap: {
+      backgroundColor: c.screenBg,
+      paddingHorizontal: 16,
+      paddingVertical: 20,
+    },
+    curriculumHeaderRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginTop: 20,
+    },
+    loaderWrap: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingVertical: 32,
+    },
+    curriculumList: {
+      marginTop: 16,
+      gap: 14,
+      marginBottom: 30,
+    },
+    curriculumCard: {
+      backgroundColor: c.card,
+      borderRadius: 22,
+      paddingHorizontal: 16,
+      paddingVertical: 20,
+    },
+    curriculumCardActive: {
+      backgroundColor: c.lessonItemBg,
+      borderWidth: 1,
+      borderColor: c.border,
+    },
+    curriculumHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    curriculumLeft: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 14,
+      flex: 1,
+    },
+    indexBadge: {
+      width: 58,
+      height: 58,
+      borderRadius: 29,
+      backgroundColor: c.accent,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    curriculumTextWrap: {
+      flex: 1,
+      gap: 2,
+    },
+    lessonList: {
+      marginTop: 16,
+      gap: 12,
+      paddingLeft: 74,
+    },
+    lessonRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+  });

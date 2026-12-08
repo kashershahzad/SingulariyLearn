@@ -65,7 +65,7 @@ const findTabNavigation = navigation => {
 const TabMoreMenu = ({iconColor, style}) => {
   const navigation = useNavigation();
   const {t} = useTranslation();
-  const {colors} = useTheme();
+  const {colors, isDarkMode} = useTheme();
   const insets = useSafeAreaInsets();
   const [visible, setVisible] = useState(false);
   const slideX = useRef(new Animated.Value(-DRAWER_WIDTH)).current;
@@ -163,7 +163,7 @@ const TabMoreMenu = ({iconColor, style}) => {
             ]}>
             <View style={styles.drawerHeader}>
               <Image
-                source={Images.landinglogo}
+                source={isDarkMode ? Images.newlogo : Images.landinglogo}
                 style={styles.drawerLogo}
                 resizeMode="contain"
               />

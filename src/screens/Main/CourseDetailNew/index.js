@@ -69,12 +69,91 @@ const hasTruthyFlag = value =>
 
 const hasMediaUrl = value => Boolean(String(value ?? '').trim());
 
+const MEDIA_BASE_URL = 'https://7tracking.com/singularity_learn/';
+
+const MEDIA_LANG_ALIASES = {
+  en: ['en', 'english'],
+  ur: ['ur', 'urdu'],
+  urdu: ['urdu', 'ur'],
+  spanish: ['spanish', 'es'],
+  es: ['es', 'spanish'],
+  hindi: ['hindi', 'hi'],
+  hi: ['hi', 'hindi'],
+  ar: ['ar', 'arabic'],
+  arabic: ['arabic', 'ar'],
+  farsi: ['farsi', 'fa', 'persian'],
+  pashto: ['pashto', 'ps'],
+  punjabi: ['punjabi', 'pa'],
+  punjabi_gurmukhi: ['punjabi_gurmukhi', 'Punjabi_Gu', 'punjabi_gu'],
+  fr: ['fr', 'french'],
+};
+
 const normalizeLang = lang => {
   const code = String(lang || 'en').toLowerCase();
   if (code === 'ur' || code === 'urdu') {
     return 'ur';
   }
   return 'en';
+};
+
+const parseMediaFilesMap = value => {
+  if (!value) {
+    return null;
+  }
+  if (typeof value === 'object' && !Array.isArray(value)) {
+    return value;
+  }
+  if (typeof value === 'string') {
+    try {
+      const parsed = JSON.parse(value);
+      if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+        return parsed;
+      }
+    } catch {
+      return null;
+    }
+  }
+  return null;
+};
+
+const pickLocalizedMediaFile = (files, lang, fallback = '') => {
+  const map = parseMediaFilesMap(files);
+  if (map) {
+    const code = String(lang || 'en').toLowerCase();
+    const keys = [...(MEDIA_LANG_ALIASES[code] || [code]), 'en', 'english'];
+    const seen = new Set();
+    for (const key of keys) {
+      if (!key || seen.has(key)) {
+        continue;
+      }
+      seen.add(key);
+      const hit = String(map[key] ?? '').trim();
+      if (hit) {
+        return hit;
+      }
+    }
+  }
+  return String(fallback || '').trim();
+};
+
+const toAbsoluteMediaUrl = (pathOrUrl, preferredFullUrl = '') => {
+  const raw = String(pathOrUrl || '').trim();
+  const preferred = String(preferredFullUrl || '').trim();
+  if (!raw) {
+    return preferred;
+  }
+  if (/^https?:\/\//i.test(raw)) {
+    return raw;
+  }
+  if (/^https?:\/\//i.test(preferred)) {
+    const preferredFile = preferred.split('?')[0].split('/').pop();
+    if (preferredFile) {
+      return preferred.replace(preferredFile, raw.replace(/^\//, ''));
+    }
+    const base = preferred.replace(/\/[^/]*$/, '/');
+    return `${base}${raw.replace(/^\//, '')}`;
+  }
+  return `${MEDIA_BASE_URL}${raw.replace(/^\//, '')}`;
 };
 
 const normalizeApiBody = raw => {
@@ -404,12 +483,24 @@ const CourseDetialNew = () => {
   const lessonProgress = isLessonCompleted
     ? 100
     : Number(lesson?.progress_percent ?? lesson?.percentage ?? 0);
-  const videoUrl = String(
-    lesson?.video_explanation_url,
-  ).trim();
-  const audioUrl = String(
+  const videoFile = pickLocalizedMediaFile(
+    lesson?.video_explanation_files,
+    currentLanguage,
+    lesson?.video_explanation || '',
+  );
+  const videoUrl = toAbsoluteMediaUrl(
+    videoFile,
+    lesson?.video_explanation_url || '',
+  );
+  const audioFile = pickLocalizedMediaFile(
+    lesson?.audio_explanation_files,
+    currentLanguage,
+    lesson?.audio_explanation || '',
+  );
+  const audioUrl = toAbsoluteMediaUrl(
+    audioFile,
     lesson?.audio_explanation_url || lesson?.audio_explanation || '',
-  ).trim();
+  );
   const hasVideo = hasMediaUrl(videoUrl);
   const hasAudio = hasMediaUrl(audioUrl);
   const hasExamTip = Boolean(lessonExamTip.trim());

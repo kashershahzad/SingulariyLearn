@@ -1,8 +1,7 @@
-import {StyleSheet, View, Platform} from 'react-native';
+import {StyleSheet, View, Platform, TouchableOpacity} from 'react-native';
 import React from 'react';
-import {Images} from '../../../../assets/images';
-import ImageFast from '../../../../components/ImageFast';
 import CustomText from '../../../../components/CustomText';
+import Icons from '../../../../components/Icons';
 import fonts from '../../../../assets/fonts';
 import CustomHorizontalLine from '../../../../components/CustomHorizontalLine';
 import {useNavigation} from '@react-navigation/native';
@@ -23,7 +22,8 @@ const Header2 = ({
   leftElement,
 }) => {
   const navigation = useNavigation();
-  const {colors} = useTheme();
+  const {colors, isDarkMode} = useTheme();
+  const backIconColor = isDarkMode ? '#FFFFFF' : '#1B1B24';
 
   const handleBack = () => {
     if (typeof onBackPress === 'function') {
@@ -40,13 +40,18 @@ const Header2 = ({
           <View style={styles.headerSide}>{leftElement}</View>
         ) : !hideBack ? (
           <View style={styles.headerSide}>
-            <ImageFast
+            <TouchableOpacity
               onPress={handleBack}
               hitSlop={{top: 12, bottom: 12, left: 12, right: 12}}
-              source={Images.leftarrow}
-              resizeMode="contain"
-              style={styles.icon}
-            />
+              activeOpacity={0.7}
+              style={styles.icon}>
+              <Icons
+                family="Ionicons"
+                name="chevron-back"
+                size={26}
+                color={backIconColor}
+              />
+            </TouchableOpacity>
           </View>
         ) : (
           <View style={styles.headerSide} />
@@ -104,8 +109,10 @@ const styles = StyleSheet.create({
     minWidth: 64,
   },
   icon: {
-    height: 24,
-    width: 24,
+    height: 28,
+    width: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   titleContainer: {
     flex: 1,

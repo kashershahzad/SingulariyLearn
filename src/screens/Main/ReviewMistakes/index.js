@@ -14,6 +14,7 @@ import CustomText from '../../../components/CustomText';
 import Icons from '../../../components/Icons';
 import fonts from '../../../assets/fonts';
 import {ApiRequest} from '../../../services/ApiRequest';
+import {useTheme, useThemedStyles} from '../../../theme/useTheme';
 
 const parseLocalized = (value, lang) => {
   if (!value) {
@@ -174,115 +175,210 @@ const normalizeMistakes = (payload, lang) => {
     .filter(item => item.question);
 };
 
-const MistakeCard = ({item}) => (
-  <View style={styles.card}>
-    <View style={styles.metaBlock}>
-      <View style={styles.metaRow}>
-        <Icons
-          family="Ionicons"
-          name="school-outline"
-          size={13}
-          color="#0298EF"
-        />
-        <View style={styles.metaTextWrap}>
-          <CustomText
-            label={item.courseName}
-            fontSize={11}
-            fontFamily={fonts.jakartaSemiBold}
-            color="#0298EF"
-            lineHeight={15}
-            removeTranslation
-          />
-        </View>
-      </View>
-      <View style={[styles.metaRow, styles.metaRowGap]}>
-        <Icons
-          family="Ionicons"
-          name="book-outline"
-          size={13}
-          color="#777587"
-        />
-        <View style={styles.metaTextWrap}>
-          <CustomText
-            label={item.lessonName}
-            fontSize={11}
-            fontFamily={fonts.jakartaMedium}
-            color="#777587"
-            lineHeight={15}
-            removeTranslation
-          />
-        </View>
-      </View>
-    </View>
+const MistakeCard = ({item}) => {
+  const {colors} = useTheme();
+  const styles = useThemedStyles(createReviewStyles);
 
-    <CustomText
-      label={item.question}
-      fontSize={15}
-      fontFamily={fonts.jakartaBold}
-      color="#1B1B24"
-      lineHeight={21}
-      marginTop={12}
-      removeTranslation
-    />
-
-    <View style={styles.answersStack}>
-      <View style={[styles.answerBox, styles.wrongBox]}>
-        <View style={styles.answerTop}>
-          <View style={[styles.answerIcon, styles.wrongIcon]}>
-            <Icons family="Ionicons" name="close" size={14} color="#FFFFFF" />
+  return (
+    <View style={styles.card}>
+      <View style={styles.metaBlock}>
+        <View style={styles.metaRow}>
+          <Icons
+            family="Ionicons"
+            name="school-outline"
+            size={13}
+            color={colors.accent}
+          />
+          <View style={styles.metaTextWrap}>
+            <CustomText
+              label={item.courseName}
+              fontSize={11}
+              fontFamily={fonts.jakartaSemiBold}
+              color={colors.accent}
+              lineHeight={15}
+              removeTranslation
+            />
           </View>
-          <CustomText
-            label="Your answer"
-            fontSize={11}
-            fontFamily={fonts.jakartaBold}
-            color="#E11D48"
-            removeTranslation
-          />
         </View>
-        <CustomText
-          label={item.userAnswer}
-          fontSize={13}
-          fontFamily={fonts.jakartaMedium}
-          color="#9F1239"
-          lineHeight={18}
-          marginTop={6}
-          removeTranslation
-        />
+        <View style={[styles.metaRow, styles.metaRowGap]}>
+          <Icons
+            family="Ionicons"
+            name="book-outline"
+            size={13}
+            color={colors.textMuted}
+          />
+          <View style={styles.metaTextWrap}>
+            <CustomText
+              label={item.lessonName}
+              fontSize={11}
+              fontFamily={fonts.jakartaMedium}
+              color={colors.textMuted}
+              lineHeight={15}
+              removeTranslation
+            />
+          </View>
+        </View>
       </View>
 
-      <View style={[styles.answerBox, styles.correctBox]}>
-        <View style={styles.answerTop}>
-          <View style={[styles.answerIcon, styles.correctIcon]}>
-            <Icons
-              family="Ionicons"
-              name="checkmark"
-              size={14}
-              color="#FFFFFF"
+      <CustomText
+        label={item.question}
+        fontSize={15}
+        fontFamily={fonts.jakartaBold}
+        color={colors.textPrimary}
+        lineHeight={21}
+        marginTop={12}
+        removeTranslation
+      />
+
+      <View style={styles.answersStack}>
+        <View style={[styles.answerBox, styles.wrongBox]}>
+          <View style={styles.answerTop}>
+            <View style={[styles.answerIcon, styles.wrongIcon]}>
+              <Icons family="Ionicons" name="close" size={14} color="#FFFFFF" />
+            </View>
+            <CustomText
+              label="Your answer"
+              fontSize={11}
+              fontFamily={fonts.jakartaBold}
+              color="#E11D48"
+              removeTranslation
             />
           </View>
           <CustomText
-            label="Correct answer"
-            fontSize={11}
-            fontFamily={fonts.jakartaBold}
-            color="#16A34A"
+            label={item.userAnswer}
+            fontSize={13}
+            fontFamily={fonts.jakartaMedium}
+            color="#9F1239"
+            lineHeight={18}
+            marginTop={6}
             removeTranslation
           />
         </View>
-        <CustomText
-          label={item.correctAnswer}
-          fontSize={13}
-          fontFamily={fonts.jakartaMedium}
-          color="#166534"
-          lineHeight={18}
-          marginTop={6}
-          removeTranslation
-        />
+
+        <View style={[styles.answerBox, styles.correctBox]}>
+          <View style={styles.answerTop}>
+            <View style={[styles.answerIcon, styles.correctIcon]}>
+              <Icons
+                family="Ionicons"
+                name="checkmark"
+                size={14}
+                color="#FFFFFF"
+              />
+            </View>
+            <CustomText
+              label="Correct answer"
+              fontSize={11}
+              fontFamily={fonts.jakartaBold}
+              color="#16A34A"
+              removeTranslation
+            />
+          </View>
+          <CustomText
+            label={item.correctAnswer}
+            fontSize={13}
+            fontFamily={fonts.jakartaMedium}
+            color="#166534"
+            lineHeight={18}
+            marginTop={6}
+            removeTranslation
+          />
+        </View>
       </View>
     </View>
-  </View>
-);
+  );
+};
+
+const createReviewStyles = c => StyleSheet.create({
+  scroll: {
+    flex: 1,
+  },
+  scrollContent: {
+    paddingHorizontal: 16,
+    paddingTop: 8,
+    paddingBottom: 32,
+    flexGrow: 1,
+  },
+  centerState: {
+    paddingVertical: 48,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  emptyCard: {
+    backgroundColor: c.card,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: c.border,
+    paddingVertical: 36,
+    paddingHorizontal: 20,
+    alignItems: 'center',
+  },
+  card: {
+    backgroundColor: c.card,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: c.border,
+    padding: 14,
+    marginBottom: 12,
+  },
+  metaBlock: {
+    gap: 4,
+    width: '100%',
+  },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 6,
+    width: '100%',
+  },
+  metaTextWrap: {
+    flex: 1,
+    flexShrink: 1,
+    minWidth: 0,
+  },
+  metaRowGap: {
+    marginTop: 2,
+  },
+  answersStack: {
+    marginTop: 12,
+    gap: 8,
+  },
+  answerBox: {
+    borderRadius: 12,
+    padding: 12,
+  },
+  wrongBox: {
+    backgroundColor: '#FFF1F2',
+    borderWidth: 1,
+    borderColor: '#FECDD3',
+  },
+  correctBox: {
+    backgroundColor: '#F0FDF4',
+    borderWidth: 1,
+    borderColor: '#BBF7D0',
+  },
+  answerTop: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+  answerIcon: {
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  wrongIcon: {
+    backgroundColor: '#E11D48',
+  },
+  correctIcon: {
+    backgroundColor: '#16A34A',
+  },
+});
 
 const ReviewMistakes = () => {
+  const {colors} = useTheme();
+  const styles = useThemedStyles(createReviewStyles);
   const token = useSelector(state => state.authConfig.token);
   const currentLanguage = useSelector(state => state.language.language) || 'en';
   const [mistakes, setMistakes] = useState([]);
@@ -356,8 +452,8 @@ const ReviewMistakes = () => {
   return (
     <ScreenWrapper
       paddingHorizontal={0}
-      statusBarColor="#F5F8FC"
-      backgroundColor="#F5F8FC"
+      statusBarColor={colors.screenBgAlt}
+      backgroundColor={colors.screenBgAlt}
       headerUnScrollable={() => (
         <Header title="Review Mistakes" removeTranslation />
       )}>
@@ -378,14 +474,14 @@ const ReviewMistakes = () => {
           }
           fontSize={16}
           fontFamily={fonts.jakartaBold}
-          color="#1B1B24"
+          color={colors.textPrimary}
           marginBottom={12}
           removeTranslation
         />
 
         {loading ? (
           <View style={styles.centerState}>
-            <ActivityIndicator size="large" color="#0298EF" />
+            <ActivityIndicator size="large" color={colors.accent} />
           </View>
         ) : mistakes.length === 0 ? (
           <View style={styles.emptyCard}>
@@ -399,7 +495,7 @@ const ReviewMistakes = () => {
               label={error || 'No mistakes yet. Keep practicing!'}
               fontSize={14}
               fontFamily={fonts.jakartaMedium}
-              color="#777587"
+              color={colors.textMuted}
               marginTop={10}
               textAlign="center"
               lineHeight={20}
@@ -416,90 +512,4 @@ const ReviewMistakes = () => {
 
 export default ReviewMistakes;
 
-const styles = StyleSheet.create({
-  scroll: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingHorizontal: 16,
-    paddingTop: 8,
-    paddingBottom: 32,
-    flexGrow: 1,
-  },
-  centerState: {
-    paddingVertical: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  emptyCard: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#E8EEF5',
-    paddingVertical: 36,
-    paddingHorizontal: 20,
-    alignItems: 'center',
-  },
-  card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#E8EEF5',
-    padding: 14,
-    marginBottom: 12,
-  },
-  metaBlock: {
-    gap: 4,
-    width: '100%',
-  },
-  metaRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 6,
-    width: '100%',
-  },
-  metaTextWrap: {
-    flex: 1,
-    flexShrink: 1,
-    minWidth: 0,
-  },
-  metaRowGap: {
-    marginTop: 2,
-  },
-  answersStack: {
-    marginTop: 12,
-    gap: 8,
-  },
-  answerBox: {
-    borderRadius: 12,
-    padding: 12,
-  },
-  wrongBox: {
-    backgroundColor: '#FFF1F2',
-    borderWidth: 1,
-    borderColor: '#FECDD3',
-  },
-  correctBox: {
-    backgroundColor: '#F0FDF4',
-    borderWidth: 1,
-    borderColor: '#BBF7D0',
-  },
-  answerTop: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-  },
-  answerIcon: {
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  wrongIcon: {
-    backgroundColor: '#E11D48',
-  },
-  correctIcon: {
-    backgroundColor: '#16A34A',
-  },
-});
+

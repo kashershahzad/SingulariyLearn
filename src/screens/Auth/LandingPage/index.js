@@ -10,22 +10,25 @@ import Courses from './Molecules/Courses';
 import {COLORS} from '../../../utils/COLORS';
 import fonts from '../../../assets/fonts';
 import CustomText from '../../../components/CustomText';
+import {useTheme} from '../../../theme/useTheme';
 
 const LandingPage = ({navigation}) => {
+  const {colors} = useTheme();
   return (
     <ScreenWrapper
       scrollEnabled
       headerUnScrollable={() => <Header />}
-      backgroundColor="white"
+      backgroundColor={colors.screenBg}
+      statusBarColor={colors.screenBg}
       footerUnScrollable={() => {
         return (
-          <View style={{height: 64, backgroundColor: COLORS.btn, justifyContent:'center'}}>
+          <View style={{height: 64, backgroundColor: colors.accent, justifyContent:'center'}}>
             <CustomText
               label={'Singularity Technologies LLC'}
               fontFamily={fonts.jakartaSemiBold}
               fontSize={16}
               textAlign={'center'}
-              color={COLORS.white}
+              color={colors.textOnAccent}
               marginBottom={5}
             />
           </View>

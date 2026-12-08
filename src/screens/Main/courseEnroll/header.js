@@ -1,15 +1,15 @@
-import {StyleSheet, View} from 'react-native';
+import {StyleSheet, View, TouchableOpacity} from 'react-native';
 import React from 'react';
 import CustomText from '../../../components/CustomText';
+import Icons from '../../../components/Icons';
 import fonts from '../../../assets/fonts';
-import ImageFast from '../../../components/ImageFast';
-import {Images} from '../../../assets/images';
 import {useNavigation} from '@react-navigation/native';
 import {useTheme, useThemedStyles} from '../../../theme/useTheme';
 
 const Header = ({title = 'screens.checkout.header', removeTranslation = false}) => {
   const navigation = useNavigation();
-  const {colors} = useTheme();
+  const {colors, isDarkMode} = useTheme();
+  const backIconColor = isDarkMode ? '#FFFFFF' : '#1B1B24';
   const styles = useThemedStyles(c =>
     StyleSheet.create({
       headerContainer: {
@@ -32,8 +32,10 @@ const Header = ({title = 'screens.checkout.header', removeTranslation = false}) 
         justifyContent: 'center',
       },
       logo: {
-        width: 20,
-        height: 20,
+        width: 28,
+        height: 28,
+        alignItems: 'center',
+        justifyContent: 'center',
       },
     }),
   );
@@ -41,14 +43,20 @@ const Header = ({title = 'screens.checkout.header', removeTranslation = false}) 
   return (
     <View style={styles.headerContainer}>
       <View style={styles.headerSide}>
-        <ImageFast
-          source={Images.leftarrow}
+        <TouchableOpacity
+          activeOpacity={0.7}
+          hitSlop={{top: 12, bottom: 12, left: 12, right: 12}}
           style={styles.logo}
-          resizeMode={'contain'}
           onPress={() => {
             navigation.goBack();
-          }}
-        />
+          }}>
+          <Icons
+            family="Ionicons"
+            name="chevron-back"
+            size={26}
+            color={backIconColor}
+          />
+        </TouchableOpacity>
       </View>
       <View style={styles.logoCenterWrap}>
         <CustomText

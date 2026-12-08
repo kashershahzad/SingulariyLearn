@@ -21,6 +21,7 @@ import Icons from '../../../components/Icons';
 import CircularProgress from '../../../components/CircularProgress';
 import {ApiRequest} from '../../../services/ApiRequest';
 import {ToastMessage} from '../../../utils/ToastMessage';
+import {useTheme, useThemedStyles} from '../../../theme/useTheme';
 
 const CERTIFICATE_BASE_URL = 'https://7tracking.com/singularity_learn/';
 
@@ -105,6 +106,8 @@ const mapLessonRow = (lessonItem, lang) => {
 const CourseDetails = () => {
   const {t} = useTranslation();
   const navigation = useNavigation();
+  const {colors} = useTheme();
+  const styles = useThemedStyles(createCourseDetailsStyles);
   const routeParams = useRoute().params ?? {};
   const courseId = String(routeParams.courseId || routeParams.course_id || '');
   const token = useSelector(state => state.authConfig.token);
@@ -360,7 +363,7 @@ const CourseDetails = () => {
         paddingHorizontal={0}
         headerUnScrollable={() => <Header title="screens.courseDetails.header" />}>
         <View style={styles.loaderContainer}>
-          <ActivityIndicator size="large" color="#0298EF" />
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
       </ScreenWrapper>
     );
@@ -376,7 +379,7 @@ const CourseDetails = () => {
             label="screens.courseDetails.unavailable"
             fontFamily={fonts.jakartaRegular}
             fontSize={16}
-            color="#464555"
+            color={colors.textSecondary}
           />
         </View>
       </ScreenWrapper>
@@ -425,7 +428,7 @@ const CourseDetails = () => {
             label={courseTitle}
             fontFamily={fonts.jakartaSemiBold}
             fontSize={28}
-            color="#1B1B24"
+            color={colors.textPrimary}
             lineHeight={36}
             marginTop={showCompletedBadge || isCompleted ? 12 : 0}
             removeTranslation
@@ -435,7 +438,7 @@ const CourseDetails = () => {
               label={courseDescription}
               fontFamily={fonts.jakartaRegular}
               fontSize={15}
-              color="#464555"
+              color={colors.textSecondary}
               lineHeight={22}
               marginTop={8}
               removeTranslation
@@ -467,7 +470,7 @@ const CourseDetails = () => {
             }
             fontFamily={fonts.jakartaSemiBold}
             fontSize={30}
-            color="#1B1B24"
+            color={colors.textPrimary}
             marginTop={20}
             lineHeight={36}
             textAlign="center"
@@ -477,7 +480,7 @@ const CourseDetails = () => {
             label="screens.courseDetails.certificateBody"
             fontFamily={fonts.jakartaRegular}
             fontSize={18}
-            color="#464555"
+            color={colors.textSecondary}
             marginTop={10}
             textAlign="center"
             marginLeft={20}
@@ -493,7 +496,7 @@ const CourseDetails = () => {
               disabled={!certificateUrl || downloadingCertificate}
               onPress={handleDownloadCertificate}>
               {downloadingCertificate ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
+                <ActivityIndicator size="small" color={colors.textOnAccent} />
               ) : (
                 <ImageFast
                   source={Images.download}
@@ -505,7 +508,7 @@ const CourseDetails = () => {
                 label="screens.courseDetails.downloadCertificate"
                 fontFamily={fonts.jakartaBold}
                 fontSize={20}
-                color="#FFFFFF"
+                color={colors.textOnAccent}
               />
             </TouchableOpacity>
           )}
@@ -515,7 +518,7 @@ const CourseDetails = () => {
                 label="screens.courseDetails.completedOn"
                 fontFamily={fonts.jakartaBold}
                 fontSize={12}
-                color="#464555"
+                color={colors.textSecondary}
                 marginTop={10}
                 textAlign="center"
               />
@@ -523,7 +526,7 @@ const CourseDetails = () => {
                 label={completionDate}
                 fontFamily={fonts.jakartaSemiBold}
                 fontSize={14}
-                color="#1B1B24"
+                color={colors.textPrimary}
                 textAlign="center"
                 lineHeight={20}
                 removeTranslation
@@ -543,7 +546,7 @@ const CourseDetails = () => {
               label={item.value}
               fontFamily={fonts.jakartaExtraBold}
               fontSize={30}
-              color="#1B1B24"
+              color={colors.textPrimary}
               marginTop={10}
               removeTranslation
             />
@@ -551,7 +554,7 @@ const CourseDetails = () => {
               label={item.title}
               fontFamily={fonts.jakartaMedium}
               fontSize={14}
-              color="#464555"
+              color={colors.textSecondary}
             />
           </View>
         ))}
@@ -559,14 +562,14 @@ const CourseDetails = () => {
           label="screens.courseDetails.curriculumReview"
           fontFamily={fonts.jakartaExtraBold}
           fontSize={30}
-          color="#1B1B24"
+          color={colors.textPrimary}
           marginTop={20}
         />
         <CustomText
           label={curriculumSubtitle}
           fontFamily={fonts.regular}
           fontSize={16}
-          color="#464555"
+          color={colors.textSecondary}
           lineHeight={24}
           marginTop={10}
           removeTranslation
@@ -576,7 +579,7 @@ const CourseDetails = () => {
             label="screens.courseDetails.noLessons"
             fontFamily={fonts.jakartaRegular}
             fontSize={14}
-            color="#999999"
+            color={colors.textMuted}
             marginTop={20}
           />
         ) : (
@@ -600,7 +603,7 @@ const CourseDetails = () => {
                         fontFamily={fonts.jakartaBold}
                         fontSize={18}
                         width={'80%'}
-                        color="#1B1B24"
+                        color={colors.textPrimary}
                         removeTranslation
                       />
                     </View>
@@ -630,7 +633,7 @@ const CourseDetails = () => {
                         label="screens.courseDetails.study"
                         fontFamily={fonts.jakartaSemiBold}
                         fontSize={15}
-                        color="#1B1B24"
+                        color={colors.textPrimary}
                       />
                     </TouchableOpacity>
                     <TouchableOpacity
@@ -645,14 +648,14 @@ const CourseDetails = () => {
                           family="Ionicons"
                           name="document-text-outline"
                           size={20}
-                          color="#0298EF"
+                          color={colors.accent}
                         />
                       </View>
                       <CustomText
                         label="screens.courseDetails.practice"
                         fontFamily={fonts.jakartaSemiBold}
                         fontSize={15}
-                        color="#1B1B24"
+                        color={colors.textPrimary}
                       />
                     </TouchableOpacity>
                   </View>
@@ -668,18 +671,19 @@ const CourseDetails = () => {
 
 export default CourseDetails;
 
-const styles = StyleSheet.create({
+const createCourseDetailsStyles = c =>
+  StyleSheet.create({
   container: {
     paddingHorizontal: 20,
   },
   heroSection: {
     width: '100%',
-    backgroundColor: '#FFFFFF',
+    backgroundColor: c.card,
   },
   coverImage: {
     width: '100%',
     height: 220,
-    backgroundColor: '#E8EEF5',
+    backgroundColor: c.cardMuted,
   },
   heroTextWrap: {
     paddingHorizontal: 20,
@@ -698,10 +702,10 @@ const styles = StyleSheet.create({
   },
   courseInfoContainer: {
     padding: 20,
-    backgroundColor: '#EDF9FF',
+    backgroundColor: c.screenBgAlt,
   },
   infoCard: {
-    backgroundColor: '#F5F2FF',
+    backgroundColor: c.cardMuted,
     padding: 20,
     borderRadius: 32,
     position: 'relative',
@@ -723,7 +727,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
-    backgroundColor: '#0298EF',
+    backgroundColor: c.accent,
     borderRadius: 999,
     paddingHorizontal: 20,
     paddingVertical: 10,
@@ -735,7 +739,7 @@ const styles = StyleSheet.create({
   },
   statsCard: {
     marginTop: 20,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: c.card,
     padding: 25,
     borderRadius: 24,
   },
@@ -744,7 +748,7 @@ const styles = StyleSheet.create({
     height: 48,
   },
   moduleCard: {
-    backgroundColor: '#F5F2FF',
+    backgroundColor: c.cardMuted,
     borderRadius: 30,
     padding: 18,
     marginTop: 20,
@@ -767,7 +771,7 @@ const styles = StyleSheet.create({
   moduleArrowIcon: {
     width: 18,
     height: 18,
-    tintColor: '#4E4D5D',
+    tintColor: c.textSecondary,
     transform: [{rotate: '0deg'}],
   },
   moduleArrowIconExpanded: {
@@ -775,11 +779,11 @@ const styles = StyleSheet.create({
   },
   lessonActionMenu: {
     marginTop: 16,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: c.card,
     borderRadius: 18,
     overflow: 'hidden',
     borderWidth: 1,
-    borderColor: '#E8E4F5',
+    borderColor: c.border,
   },
   lessonActionButton: {
     flexDirection: 'row',
@@ -788,7 +792,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingVertical: 14,
     borderBottomWidth: 1,
-    borderBottomColor: '#F0EEF8',
+    borderBottomColor: c.divider,
   },
   lessonActionButtonLast: {
     borderBottomWidth: 0,
@@ -811,3 +815,4 @@ const styles = StyleSheet.create({
     minHeight: 200,
   },
 });
+

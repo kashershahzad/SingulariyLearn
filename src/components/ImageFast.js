@@ -25,9 +25,12 @@ const ImageFast = ({
   children,
   onPress,
   hitSlop,
+  tintColor,
 }) => {
   const [isImageLoading, setIsImageLoading] = useState(false);
   const [isViewModal, setIsViewModal] = useState(false);
+  const flatStyle = StyleSheet.flatten(style) || {};
+  const resolvedTintColor = tintColor ?? flatStyle.tintColor;
 
   const SkeletonLoader = () => {
     const animatedValue = useRef(new Animated.Value(0)).current;
@@ -111,7 +114,11 @@ const ImageFast = ({
         onLoadEnd={() => setIsImageLoading(false)}
         source={source}
         resizeMode={resizeMode}
-        style={{ width: "100%", height: "100%" }}
+        style={{
+          width: "100%",
+          height: "100%",
+          ...(resolvedTintColor ? { tintColor: resolvedTintColor } : null),
+        }}
       >
         <View style={styles.absoluteFill}>{children}</View>
       </FastImage>

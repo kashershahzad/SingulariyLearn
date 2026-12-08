@@ -4,12 +4,10 @@ import {useTranslation} from 'react-i18next';
 
 import CustomText from '../../../components/CustomText';
 import fonts from '../../../assets/fonts';
+import {useTheme, useThemedStyles} from '../../../theme/useTheme';
 
 const CHART_HEIGHT = 132;
 const BAR_WIDTH = 40;
-const ACTIVE_COLOR = '#0298EF';
-const INACTIVE_BAR_COLOR = '#B8E4FF';
-const INACTIVE_LABEL_COLOR = '#8B8B8B';
 
 const EMPTY_WEEK = [
   {label: 'MON', value: 0},
@@ -39,9 +37,55 @@ const WeeklyActivityChart = ({
   highlightLabel,
 }) => {
   const {t} = useTranslation();
+  const {colors} = useTheme();
   const resolvedTitle = title || t('screens.stats.weeklyActivity');
   const resolvedPeriodLabel = periodLabel || t('screens.stats.thisWeek');
   const chartData = data.length ? data : EMPTY_WEEK;
+
+  const styles = useThemedStyles(c =>
+    StyleSheet.create({
+      card: {
+        backgroundColor: c.card,
+        borderRadius: 16,
+        padding: 16,
+        borderWidth: 1,
+        borderColor: c.border,
+      },
+      headerRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        marginBottom: 20,
+      },
+      periodPill: {
+        backgroundColor: c.accentBg,
+        paddingHorizontal: 12,
+        paddingVertical: 6,
+        borderRadius: 100,
+      },
+      chartRow: {
+        flexDirection: 'row',
+        alignItems: 'flex-end',
+        justifyContent: 'center',
+        alignSelf: 'center',
+      },
+      barColumn: {
+        width: BAR_WIDTH,
+        alignItems: 'center',
+      },
+      barTrack: {
+        height: CHART_HEIGHT,
+        width: BAR_WIDTH,
+        justifyContent: 'flex-end',
+        alignItems: 'center',
+      },
+      bar: {
+        width: BAR_WIDTH,
+        borderTopLeftRadius: 8,
+        borderTopRightRadius: 8,
+      },
+    }),
+  );
 
   const maxValue = useMemo(() => {
     const peak = Math.max(...chartData.map(item => Number(item.value) || 0));
@@ -63,7 +107,7 @@ const WeeklyActivityChart = ({
           label={resolvedTitle}
           fontSize={18}
           fontFamily={fonts.jakartaBold}
-          color="#1B1B24"
+          color={colors.textPrimary}
           lineHeight={24}
           removeTranslation
         />
@@ -72,7 +116,7 @@ const WeeklyActivityChart = ({
             label={resolvedPeriodLabel}
             fontSize={11}
             fontFamily={fonts.jakartaSemiBold}
-            color="#6B5B95"
+            color={colors.proBadgeText}
             lineHeight={16}
             removeTranslation
           />
@@ -100,8 +144,8 @@ const WeeklyActivityChart = ({
                       {
                         height: barHeight,
                         backgroundColor: isActive
-                          ? ACTIVE_COLOR
-                          : INACTIVE_BAR_COLOR,
+                          ? colors.accent
+                          : colors.accentBg,
                       },
                     ]}
                   />
@@ -111,7 +155,7 @@ const WeeklyActivityChart = ({
                 label={item.label}
                 fontSize={11}
                 fontFamily={fonts.jakartaSemiBold}
-                color={isActive ? ACTIVE_COLOR : INACTIVE_LABEL_COLOR}
+                color={isActive ? colors.accent : colors.textMuted}
                 lineHeight={16}
                 marginTop={8}
                 textAlign="center"
@@ -126,46 +170,3 @@ const WeeklyActivityChart = ({
 };
 
 export default WeeklyActivityChart;
-
-const styles = StyleSheet.create({
-  card: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    padding: 16,
-    borderWidth: 1,
-    borderColor: '#E7E7E7',
-  },
-  headerRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 20,
-  },
-  periodPill: {
-    backgroundColor: '#EDE8FF',
-    paddingHorizontal: 12,
-    paddingVertical: 6,
-    borderRadius: 100,
-  },
-  chartRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'center',
-    alignSelf: 'center',
-  },
-  barColumn: {
-    width: BAR_WIDTH,
-    alignItems: 'center',
-  },
-  barTrack: {
-    height: CHART_HEIGHT,
-    width: BAR_WIDTH,
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-  },
-  bar: {
-    width: BAR_WIDTH,
-    borderTopLeftRadius: 8,
-    borderTopRightRadius: 8,
-  },
-});

@@ -28,6 +28,7 @@ import CustomButton from '../../../components/CustomButton';
 import {ApiRequest} from '../../../services/ApiRequest';
 import {pushStackScreen} from '../../../navigation/pushStackScreen';
 import TabMoreMenu from '../../../components/TabMoreMenu';
+import {useTheme, useThemedStyles} from '../../../theme/useTheme';
 
 const BANNER_LANG_KEYS = {
   en: ['en'],
@@ -183,6 +184,8 @@ const FadeInView = ({children, delay = 0, style}) => {
 
 const index = ({navigation}) => {
   const {t} = useTranslation();
+  const {colors, isDarkMode} = useTheme();
+  const styles = useThemedStyles(createLandingStyles);
   const [search, setSearch] = useState('');
   const [selectedCategoryId, setSelectedCategoryId] = useState('all');
   const [categoryChips, setCategoryChips] = useState([
@@ -554,7 +557,7 @@ const index = ({navigation}) => {
           <View style={styles.logoCenterWrap}>
             <FadeInView>
               <ImageFast
-                source={Images.landinglogo}
+                source={isDarkMode ? Images.newlogo : Images.landinglogo}
                 style={styles.logo}
                 resizeMode={'contain'}
               />
@@ -570,7 +573,7 @@ const index = ({navigation}) => {
                   label="screens.landing.login"
                   fontSize={14}
                   fontFamily={fonts.jakartaSemiBold}
-                  color="#0298EF"
+                  color={colors.accent}
                 />
               </TouchableOpacity>
             ) : null}
@@ -611,7 +614,7 @@ const index = ({navigation}) => {
                     label="screens.landing.heroBody"
                     fontSize={9}
                     fontFamily={fonts.jakartaRegular}
-                    color="#555555"
+                    color={colors.textMuted}
                     lineHeight={13}
                     marginTop={4}
                   />
@@ -619,7 +622,7 @@ const index = ({navigation}) => {
                     label="screens.landing.exploreCourses"
                     fontSize={9}
                     fontFamily={fonts.jakartaSemiBold}
-                    color="#FFFFFF"
+                    color={colors.textOnAccent}
                   /> */}
                   <Text
                     style={styles.heroTitle}
@@ -634,7 +637,7 @@ const index = ({navigation}) => {
                     removeTranslation
                     fontSize={9}
                     fontFamily={fonts.jakartaRegular}
-                    color="#555555"
+                    color={colors.textMuted}
                     lineHeight={13}
                     marginTop={4}
                   />
@@ -660,7 +663,7 @@ const index = ({navigation}) => {
               contentContainerStyle={styles.chipsScrollContent}>
               {loadingCategories ? (
                 <View style={styles.chipsLoader}>
-                  <ActivityIndicator size="small" color="#0298EF" />
+                  <ActivityIndicator size="small" color={colors.accent} />
                 </View>
               ) : (
                 categoryChips.map(item => {
@@ -710,7 +713,7 @@ const index = ({navigation}) => {
                     label="screens.landing.continueLearning"
                     fontFamily={fonts.jakartaBold}
                     fontSize={18}
-                    color="#1B1B24"
+                    color={colors.textPrimary}
                   />
                   <TouchableOpacity
                     activeOpacity={0.85}
@@ -719,7 +722,7 @@ const index = ({navigation}) => {
                       label="screens.landing.viewAll"
                       fontFamily={fonts.jakartaSemiBold}
                       fontSize={13}
-                      color="#0298EF"
+                      color={colors.accent}
                     />
                   </TouchableOpacity>
                 </View>
@@ -742,7 +745,7 @@ const index = ({navigation}) => {
                       label={continueCourseTitle}
                       fontSize={12}
                       fontFamily={fonts.jakartaBold}
-                      color="#2D2E32"
+                      color={colors.textPrimary}
                       lineHeight={15}
                       numberOfLines={1}
                       removeTranslation
@@ -753,7 +756,7 @@ const index = ({navigation}) => {
 
                         fontSize={10}
                         fontFamily={fonts.jakartaRegular}
-                        color="#8E94A3"
+                        color={colors.textMuted}
                         marginTop={1}
                         lineHeight={12}
                         numberOfLines={1}
@@ -770,7 +773,7 @@ const index = ({navigation}) => {
                         label={continueProgressLabel}
                         fontSize={9}
                         fontFamily={fonts.jakartaMedium}
-                        color="#8E94A3"
+                        color={colors.textMuted}
                         removeTranslation
                       />
                     </View>
@@ -780,13 +783,13 @@ const index = ({navigation}) => {
                       family="Ionicons"
                       name="play"
                       size={11}
-                      color="#FFFFFF"
+                      color={colors.textOnAccent}
                     />
                     <CustomText
                       label="screens.landing.resume"
                       fontSize={11}
                       fontFamily={fonts.jakartaSemiBold}
-                      color="#FFFFFF"
+                      color={colors.textOnAccent}
                     />
                   </View>
                 </TouchableOpacity>
@@ -801,7 +804,7 @@ const index = ({navigation}) => {
                   label="screens.landing.quickPractice"
                   fontFamily={fonts.jakartaBold}
                   fontSize={18}
-                  color="#1B1B24"
+                  color={colors.textPrimary}
                   marginBottom={12}
                 />
                 <View style={styles.quickRow}>
@@ -821,7 +824,7 @@ const index = ({navigation}) => {
                         label="screens.landing.takeQuickQuiz"
                         fontSize={11}
                         fontFamily={fonts.jakartaBold}
-                        color="#1B3A5F"
+                        color={colors.textPrimary}
                         lineHeight={14}
                         numberOfLines={2}
                       />
@@ -829,7 +832,7 @@ const index = ({navigation}) => {
                         label="screens.landing.takeQuickQuizHint"
                         fontSize={9}
                         fontFamily={fonts.jakartaRegular}
-                        color="#8E94A3"
+                        color={colors.textMuted}
                         marginTop={2}
                         lineHeight={11}
                         numberOfLines={1}
@@ -839,7 +842,7 @@ const index = ({navigation}) => {
                       family="Ionicons"
                       name="chevron-forward"
                       size={14}
-                      color="#0298EF"
+                      color={colors.accent}
                     />
                   </TouchableOpacity>
 
@@ -860,7 +863,7 @@ const index = ({navigation}) => {
                         label="screens.landing.reviewMistakes"
                         fontSize={11}
                         fontFamily={fonts.jakartaBold}
-                        color="#1B3A5F"
+                        color={colors.textPrimary}
                         lineHeight={14}
                         numberOfLines={2}
                       />
@@ -868,7 +871,7 @@ const index = ({navigation}) => {
                         label="screens.landing.reviewMistakesHint"
                         fontSize={9}
                         fontFamily={fonts.jakartaRegular}
-                        color="#8E94A3"
+                        color={colors.textMuted}
                         marginTop={2}
                         lineHeight={11}
                         numberOfLines={1}
@@ -899,14 +902,14 @@ const index = ({navigation}) => {
                   label="screens.landing.trendingCourses"
                   fontFamily={fonts.semiBold}
                   fontSize={20}
-                  color="#1B1B24"
+                  color={colors.textPrimary}
                   marginTop={10}
                 />
               </View>
             )}
             {loadingCourses ? (
               <View style={styles.loaderWrap}>
-                <ActivityIndicator size="large" color="#0298EF" />
+                <ActivityIndicator size="large" color={colors.accent} />
               </View>
             ) : displayCourses.length === 0 ? (
               <CustomText
@@ -917,7 +920,7 @@ const index = ({navigation}) => {
                 }
                 fontFamily={fonts.jakartaRegular}
                 fontSize={14}
-                color="#999999"
+                color={colors.textMuted}
                 marginTop={16}
                 marginRight={20}
               />
@@ -955,7 +958,7 @@ const index = ({navigation}) => {
                   label="screens.landing.whyLearn"
                   fontFamily={fonts.jakartaBold}
                   fontSize={18}
-                  color="#1B1B24"
+                  color={colors.textPrimary}
                   marginBottom={12}
                 />
                 <ScrollView
@@ -981,7 +984,7 @@ const index = ({navigation}) => {
                         label={item.label}
                         fontSize={12}
                         fontFamily={fonts.jakartaBold}
-                        color="#1B3A5F"
+                        color={colors.textPrimary}
                         marginTop={10}
                         lineHeight={15}
                         numberOfLines={1}
@@ -990,7 +993,7 @@ const index = ({navigation}) => {
                         label={item.desc}
                         fontSize={10}
                         fontFamily={fonts.jakartaRegular}
-                        color="#8E94A3"
+                        color={colors.textMuted}
                         marginTop={4}
                         lineHeight={13}
                         numberOfLines={2}
@@ -1052,333 +1055,332 @@ const index = ({navigation}) => {
 
 export default index;
 
-const styles = StyleSheet.create({
-  headerContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 15,
-    paddingLeft: 20,
-    paddingVertical: 10,
-    width: '100%',
-    backgroundColor: 'white',
-  },
-  headerSide: {
-    width: 44,
-    alignItems: 'flex-start',
-    justifyContent: 'center',
-  },
-  headerSideRight: {
-    minWidth: 62,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'flex-end',
-    gap: 4,
-  },
-  loginBtn: {
-    borderWidth: 1,
-    borderColor: '#0298EF',
-    borderRadius: 9,
-    paddingHorizontal: 10,
-    paddingVertical: 2,
-    backgroundColor: '#EAF8FF',
-  },
-  backIcon: {
-    width: 24,
-    height: 24,
-  },
-  logoCenterWrap: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  logo: {
-    width: 102,
-    height: 22,
-  },
-
-  pageScroll: {
-    flex: 1,
-    backgroundColor: '#EDF9FF',
-  },
-  pageScrollContent: {
-    paddingBottom: 40,
-  },
-
-  container: {
-    backgroundColor: '#EDF9FF',
-    padding: 20,
-    paddingRight: 0,
-    paddingBottom: 32,
-  },
-  heroBannerWrap: {
-    marginRight: 20,
-    borderRadius: 16,
-    overflow: 'hidden',
-    backgroundColor: '#FFFFFF',
-  },
-  heroBanner: {
-    width: '100%',
-    minHeight: 150,
-    justifyContent: 'center',
-  },
-  heroBannerImage: {
-    borderRadius: 16,
-  },
-  heroContent: {
-    width: '70%',
-    paddingTop: 14,
-    paddingBottom: 14,
-    paddingLeft: 12,
-    paddingRight: 6,
-  },
-  heroTitle: {
-    fontSize: 14,
-    lineHeight: 18,
-    fontFamily: fonts.jakartaExtraBold,
-    color: '#1A1A1A',
-  },
-  heroTitleAccent: {
-    color: '#0298EF',
-  },
-  chipsScroll: {
-    marginTop: 16,
-    flexGrow: 0,
-    flexShrink: 0,
-    alignSelf: 'stretch',
-  },
-  chipsScrollContent: {
-    paddingRight: 24,
-    alignItems: 'center',
-    flexGrow: 0,
-  },
-  chip: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 10,
-    paddingHorizontal: 16,
-    borderRadius: 999,
-    marginRight: 10,
-    gap: 8,
-  },
-  chipSelected: {
-    backgroundColor: '#0298EF',
-    borderWidth: 1,
-    borderColor: '#0298EF',
-  },
-  chipIdle: {
-    backgroundColor: '#FFFFFF',
-    borderWidth: 1,
-    borderColor: '#E5EAF0',
-  },
-  chipIcon: {
-    width: 18,
-    height: 18,
-  },
-  chipIconSelected: {
-    tintColor: '#FFFFFF',
-  },
-  chipLabel: {
-    fontSize: 10,
-    fontFamily: fonts.jakartaSemiBold,
-  },
-  chipLabelSelected: {
-    color: '#FFFFFF',
-  },
-  chipLabelIdle: {
-    color: '#1B3A5F',
-  },
-  chipsLoader: {
-    paddingVertical: 10,
-    paddingHorizontal: 4,
-  },
-  searchWrap: {
-    position: 'relative',
-    zIndex: 20,
-    paddingRight: 20,
-  },
-  searchDropdown: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#EBEBEB',
-    marginTop: 8,
-    overflow: 'hidden',
-    elevation: 4,
-    shadowColor: '#000',
-    shadowOffset: {width: 0, height: 2},
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-  },
-  searchDropdownScroll: {
-    maxHeight: 280,
-  },
-  searchDropdownLoader: {
-    paddingVertical: 20,
-    alignItems: 'center',
-  },
-  searchResultItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 14,
-    paddingVertical: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: '#F1F1F1',
-    gap: 12,
-  },
-  searchResultItemLast: {
-    borderBottomWidth: 0,
-  },
-  searchResultImage: {
-    width: 48,
-    height: 48,
-    borderRadius: 8,
-  },
-  searchResultText: {
-    flex: 1,
-  },
-  continueSection: {
-    marginTop: 22,
-    marginRight: 20,
-  },
-  continueHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    marginBottom: 12,
-  },
-  continueCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    paddingVertical: 8,
-    paddingHorizontal: 10,
-    gap: 8,
-    borderWidth: 1,
-    borderColor: '#E8EEF5',
-  },
-  continueThumb: {
-    width: 44,
-    height: 44,
-    borderRadius: 8,
-    backgroundColor: '#E8EEF5',
-  },
-  continueContent: {
-    flex: 1,
-    minWidth: 0,
-    justifyContent: 'center',
-  },
-  continueProgressRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  continueTrack: {
-    flex: 1,
-    marginTop: 0,
-    height: 5,
-    backgroundColor: '#E8EEF5',
-  },
-  continueFill: {
-    backgroundColor: '#0298EF',
-  },
-  resumeBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 3,
-    backgroundColor: '#0298EF',
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 7,
-  },
-  quickSection: {
-    marginTop: 22,
-    marginRight: 20,
-  },
-  quickRow: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-  quickCard: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    paddingVertical: 10,
-    paddingHorizontal: 10,
-    gap: 8,
-    borderWidth: 1,
-    borderColor: '#E8EEF5',
-  },
-  quickIconWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: 10,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  quickIconBlue: {
-    backgroundColor: '#EAF8FF',
-  },
-  quickIconOrange: {
-    backgroundColor: '#FFF1E8',
-  },
-  quickIcon: {
-    width: 18,
-    height: 18,
-  },
-  quickTextWrap: {
-    flex: 1,
-    minWidth: 0,
-  },
-  trendingContainer: {
-    marginTop: 10,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginRight: 20,
-  },
-  coursesList: {
-    marginRight: 20,
-    marginTop: 8,
-  },
-  loaderWrap: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 32,
-    marginRight: 20,
-  },
-  whySection: {
-    marginTop: 24,
-    marginRight: 0,
-    marginBottom: 8,
-  },
-  whyRow: {
-    paddingRight: 20,
-    gap: 10,
-  },
-  whyCard: {
-    width: 148,
-    backgroundColor: '#FFFFFF',
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: '#E8EEF5',
-    paddingVertical: 14,
-    paddingHorizontal: 12,
-  },
-  whyIconWrap: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  subscribeContainer: {
-    marginTop: 10,
-    padding: 30,
-    backgroundColor: '#0298EF',
-    marginHorizontal: 20,
-    borderRadius: 32,
-  },
-});
+const createLandingStyles = c =>
+  StyleSheet.create({
+    headerContainer: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: 15,
+      paddingLeft: 20,
+      paddingVertical: 10,
+      width: '100%',
+      backgroundColor: c.screenBg,
+    },
+    headerSide: {
+      width: 44,
+      alignItems: 'flex-start',
+      justifyContent: 'center',
+    },
+    headerSideRight: {
+      minWidth: 62,
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'flex-end',
+      gap: 4,
+    },
+    loginBtn: {
+      borderWidth: 1,
+      borderColor: c.accent,
+      borderRadius: 9,
+      paddingHorizontal: 10,
+      paddingVertical: 2,
+      backgroundColor: c.accentBg,
+    },
+    backIcon: {
+      width: 24,
+      height: 24,
+    },
+    logoCenterWrap: {
+      flex: 1,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    logo: {
+      width: 102,
+      height: 22,
+    },
+    pageScroll: {
+      flex: 1,
+      backgroundColor: c.screenBgAlt,
+    },
+    pageScrollContent: {
+      paddingBottom: 40,
+    },
+    container: {
+      backgroundColor: c.screenBgAlt,
+      padding: 20,
+      paddingRight: 0,
+      paddingBottom: 32,
+    },
+    heroBannerWrap: {
+      marginRight: 20,
+      borderRadius: 16,
+      overflow: 'hidden',
+      backgroundColor: c.card,
+    },
+    heroBanner: {
+      width: '100%',
+      minHeight: 150,
+      justifyContent: 'center',
+    },
+    heroBannerImage: {
+      borderRadius: 16,
+    },
+    heroContent: {
+      width: '70%',
+      paddingTop: 14,
+      paddingBottom: 14,
+      paddingLeft: 12,
+      paddingRight: 6,
+    },
+    heroTitle: {
+      fontSize: 14,
+      lineHeight: 18,
+      fontFamily: fonts.jakartaExtraBold,
+      color: c.textPrimary,
+    },
+    heroTitleAccent: {
+      color: c.accent,
+    },
+    chipsScroll: {
+      marginTop: 16,
+      flexGrow: 0,
+      flexShrink: 0,
+      alignSelf: 'stretch',
+    },
+    chipsScrollContent: {
+      paddingRight: 24,
+      alignItems: 'center',
+      flexGrow: 0,
+    },
+    chip: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingVertical: 10,
+      paddingHorizontal: 16,
+      borderRadius: 999,
+      marginRight: 10,
+      gap: 8,
+    },
+    chipSelected: {
+      backgroundColor: c.accent,
+      borderWidth: 1,
+      borderColor: c.accent,
+    },
+    chipIdle: {
+      backgroundColor: c.card,
+      borderWidth: 1,
+      borderColor: c.border,
+    },
+    chipIcon: {
+      width: 18,
+      height: 18,
+    },
+    chipIconSelected: {
+      tintColor: c.textOnAccent,
+    },
+    chipLabel: {
+      fontSize: 10,
+      fontFamily: fonts.jakartaSemiBold,
+    },
+    chipLabelSelected: {
+      color: c.textOnAccent,
+    },
+    chipLabelIdle: {
+      color: c.textPrimary,
+    },
+    chipsLoader: {
+      paddingVertical: 10,
+      paddingHorizontal: 4,
+    },
+    searchWrap: {
+      position: 'relative',
+      zIndex: 20,
+      paddingRight: 20,
+    },
+    searchDropdown: {
+      backgroundColor: c.card,
+      borderRadius: 12,
+      borderWidth: 1,
+      borderColor: c.border,
+      marginTop: 8,
+      overflow: 'hidden',
+      elevation: 4,
+      shadowColor: '#000',
+      shadowOffset: {width: 0, height: 2},
+      shadowOpacity: 0.08,
+      shadowRadius: 8,
+    },
+    searchDropdownScroll: {
+      maxHeight: 280,
+    },
+    searchDropdownLoader: {
+      paddingVertical: 20,
+      alignItems: 'center',
+    },
+    searchResultItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: 14,
+      paddingVertical: 12,
+      borderBottomWidth: 1,
+      borderBottomColor: c.divider,
+      gap: 12,
+    },
+    searchResultItemLast: {
+      borderBottomWidth: 0,
+    },
+    searchResultImage: {
+      width: 48,
+      height: 48,
+      borderRadius: 8,
+    },
+    searchResultText: {
+      flex: 1,
+    },
+    continueSection: {
+      marginTop: 22,
+      marginRight: 20,
+    },
+    continueHeader: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      marginBottom: 12,
+    },
+    continueCard: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: c.card,
+      borderRadius: 14,
+      paddingVertical: 8,
+      paddingHorizontal: 10,
+      gap: 8,
+      borderWidth: 1,
+      borderColor: c.border,
+    },
+    continueThumb: {
+      width: 44,
+      height: 44,
+      borderRadius: 8,
+      backgroundColor: c.cardMuted,
+    },
+    continueContent: {
+      flex: 1,
+      minWidth: 0,
+      justifyContent: 'center',
+    },
+    continueProgressRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 6,
+    },
+    continueTrack: {
+      flex: 1,
+      marginTop: 0,
+      height: 5,
+      backgroundColor: c.progressTrack,
+    },
+    continueFill: {
+      backgroundColor: c.accent,
+    },
+    resumeBtn: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 3,
+      backgroundColor: c.accent,
+      borderRadius: 8,
+      paddingHorizontal: 10,
+      paddingVertical: 7,
+    },
+    quickSection: {
+      marginTop: 22,
+      marginRight: 20,
+    },
+    quickRow: {
+      flexDirection: 'row',
+      gap: 10,
+    },
+    quickCard: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      backgroundColor: c.card,
+      borderRadius: 14,
+      paddingVertical: 10,
+      paddingHorizontal: 10,
+      gap: 8,
+      borderWidth: 1,
+      borderColor: c.border,
+    },
+    quickIconWrap: {
+      width: 36,
+      height: 36,
+      borderRadius: 10,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    quickIconBlue: {
+      backgroundColor: c.accentBg,
+    },
+    quickIconOrange: {
+      backgroundColor: c.cardMuted,
+    },
+    quickIcon: {
+      width: 18,
+      height: 18,
+    },
+    quickTextWrap: {
+      flex: 1,
+      minWidth: 0,
+    },
+    trendingContainer: {
+      marginTop: 10,
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      marginRight: 20,
+    },
+    coursesList: {
+      marginRight: 20,
+      marginTop: 8,
+    },
+    loaderWrap: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingVertical: 32,
+      marginRight: 20,
+    },
+    whySection: {
+      marginTop: 24,
+      marginRight: 0,
+      marginBottom: 8,
+    },
+    whyRow: {
+      paddingRight: 20,
+      gap: 10,
+    },
+    whyCard: {
+      width: 148,
+      backgroundColor: c.card,
+      borderRadius: 14,
+      borderWidth: 1,
+      borderColor: c.border,
+      paddingVertical: 14,
+      paddingHorizontal: 12,
+    },
+    whyIconWrap: {
+      width: 36,
+      height: 36,
+      borderRadius: 18,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    subscribeContainer: {
+      marginTop: 10,
+      padding: 30,
+      backgroundColor: c.accent,
+      marginHorizontal: 20,
+      borderRadius: 32,
+    },
+  });

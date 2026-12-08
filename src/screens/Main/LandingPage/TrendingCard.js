@@ -7,6 +7,7 @@ import fonts from '../../../assets/fonts';
 import Icons from '../../../components/Icons';
 import {useNavigation} from '@react-navigation/native';
 import {pushStackScreen} from '../../../navigation/pushStackScreen';
+import {useTheme, useThemedStyles} from '../../../theme/useTheme';
 
 // Backend course covers are 1024x637
 const COVER_ASPECT_RATIO = 1024 / 637;
@@ -31,6 +32,97 @@ const TrendingCard = ({
 }) => {
   const navigation = useNavigation();
   const {t} = useTranslation();
+  const {colors} = useTheme();
+  const styles = useThemedStyles(c =>
+    StyleSheet.create({
+      wrapper: {
+        width: '100%',
+        marginBottom: 12,
+      },
+      container: {
+        backgroundColor: c.card,
+        borderRadius: 16,
+        borderWidth: 1,
+        borderColor: c.border,
+        padding: 12,
+      },
+      topRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+      },
+      imageClip: {
+        width: 112,
+        aspectRatio: COVER_ASPECT_RATIO,
+        borderRadius: 12,
+        backgroundColor: c.cardMuted,
+        overflow: 'hidden',
+        marginRight: 10,
+      },
+      image: {
+        width: '100%',
+        height: '100%',
+      },
+      body: {
+        flex: 1,
+        minWidth: 0,
+        justifyContent: 'center',
+        overflow: 'hidden',
+      },
+      title: {
+        fontFamily: fonts.jakartaBold,
+        fontSize: 13,
+        lineHeight: 17,
+        color: c.textPrimary,
+      },
+      metaRow: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        marginTop: 6,
+        maxWidth: '100%',
+      },
+      metaItem: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        flexShrink: 0,
+      },
+      metaItemFlex: {
+        flexShrink: 1,
+        minWidth: 0,
+      },
+      metaText: {
+        fontFamily: fonts.jakartaMedium,
+        fontSize: 10,
+        lineHeight: 13,
+        color: c.textSecondary,
+        marginLeft: 3,
+        flexShrink: 1,
+      },
+      metaDivider: {
+        fontFamily: fonts.jakartaRegular,
+        fontSize: 10,
+        lineHeight: 13,
+        color: c.textMuted,
+        marginHorizontal: 5,
+      },
+      actionBtn: {
+        marginTop: 12,
+        backgroundColor: c.accent,
+        borderRadius: 10,
+        minHeight: 40,
+        paddingHorizontal: 14,
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: 6,
+      },
+      actionText: {
+        fontFamily: fonts.jakartaSemiBold,
+        fontSize: 13,
+        lineHeight: 16,
+        color: c.textOnAccent,
+      },
+    }),
+  );
 
   const courseParams = {
     courseId,
@@ -105,7 +197,7 @@ const TrendingCard = ({
                     family="Ionicons"
                     name="book-outline"
                     size={12}
-                    color="#0298EF"
+                    color={colors.accent}
                   />
                   <Text style={styles.metaText} numberOfLines={1}>
                     {countLabel}
@@ -123,7 +215,7 @@ const TrendingCard = ({
                     family="Ionicons"
                     name={mediaIcon}
                     size={12}
-                    color="#0298EF"
+                    color={colors.accent}
                   />
                   <Text style={styles.metaText} numberOfLines={1}>
                     {mediaLabel}
@@ -145,7 +237,7 @@ const TrendingCard = ({
             family="Ionicons"
             name="chevron-forward"
             size={14}
-            color="#FFFFFF"
+            color={colors.textOnAccent}
           />
         </TouchableOpacity>
       </View>
@@ -154,92 +246,3 @@ const TrendingCard = ({
 };
 
 export default TrendingCard;
-
-const styles = StyleSheet.create({
-  wrapper: {
-    width: '100%',
-    marginBottom: 12,
-  },
-  container: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#E8EEF5',
-    padding: 12,
-  },
-  topRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  imageClip: {
-    width: 112,
-    aspectRatio: COVER_ASPECT_RATIO,
-    borderRadius: 12,
-    backgroundColor: '#F3F6FA',
-    overflow: 'hidden',
-    marginRight: 10,
-  },
-  image: {
-    width: '100%',
-    height: '100%',
-  },
-  body: {
-    flex: 1,
-    minWidth: 0,
-    justifyContent: 'center',
-    overflow: 'hidden',
-  },
-  title: {
-    fontFamily: fonts.jakartaBold,
-    fontSize: 13,
-    lineHeight: 17,
-    color: '#1B1B24',
-  },
-  metaRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginTop: 6,
-    maxWidth: '100%',
-  },
-  metaItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexShrink: 0,
-  },
-  metaItemFlex: {
-    flexShrink: 1,
-    minWidth: 0,
-  },
-  metaText: {
-    fontFamily: fonts.jakartaMedium,
-    fontSize: 10,
-    lineHeight: 13,
-    color: '#5B6472',
-    marginLeft: 3,
-    flexShrink: 1,
-  },
-  metaDivider: {
-    fontFamily: fonts.jakartaRegular,
-    fontSize: 10,
-    lineHeight: 13,
-    color: '#C5CAD3',
-    marginHorizontal: 5,
-  },
-  actionBtn: {
-    marginTop: 12,
-    backgroundColor: '#0298EF',
-    borderRadius: 10,
-    minHeight: 40,
-    paddingHorizontal: 14,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 6,
-  },
-  actionText: {
-    fontFamily: fonts.jakartaSemiBold,
-    fontSize: 13,
-    lineHeight: 16,
-    color: '#FFFFFF',
-  },
-});

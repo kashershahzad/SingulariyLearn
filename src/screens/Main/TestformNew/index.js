@@ -645,7 +645,7 @@ const TestformNew = () => {
         minHeight: 280,
       },
       container: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: c.screenBg,
         paddingHorizontal: 20,
         paddingBottom: 24,
       },
@@ -858,7 +858,7 @@ const TestformNew = () => {
         flexShrink: 1,
         maxWidth: 148,
         minWidth: 0,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: c.card,
         borderRadius: 999,
         borderWidth: 1,
         borderColor: '#D6E8F5',
@@ -875,7 +875,7 @@ const TestformNew = () => {
         flexDirection: 'row',
         alignItems: 'center',
         flexShrink: 0,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: c.card,
         borderRadius: 999,
         borderWidth: 1,
         borderColor: '#D6E8F5',
@@ -888,7 +888,7 @@ const TestformNew = () => {
         backgroundColor: '#FEF2F2',
       },
       langModalCard: {
-        backgroundColor: '#FFFFFF',
+        backgroundColor: c.card,
         borderRadius: 16,
         padding: 16,
         maxHeight: SCREEN_HEIGHT * 0.55,
@@ -930,7 +930,7 @@ const TestformNew = () => {
       listenBtn: {
         flexDirection: 'row',
         alignItems: 'center',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: c.card,
         borderRadius: 999,
         borderWidth: 1,
         borderColor: '#E5E7EB',
@@ -941,7 +941,7 @@ const TestformNew = () => {
         borderRadius: 14,
         borderWidth: 1.5,
         borderColor: '#E5E7EB',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: c.card,
         paddingVertical: 14,
         paddingHorizontal: 12,
         marginTop: 10,
@@ -971,7 +971,7 @@ const TestformNew = () => {
         alignItems: 'center',
         justifyContent: 'center',
         marginRight: 10,
-        backgroundColor: '#FFFFFF',
+        backgroundColor: c.card,
         overflow: 'hidden',
       },
       optionLetterBadgeActive: {
@@ -993,7 +993,7 @@ const TestformNew = () => {
         marginTop: Platform.OS === 'android' ? 1 : 0,
       },
       optionLetterTextActive: {
-        color: '#FFFFFF',
+        color: c.textOnAccent,
       },
       optionTextCol: {
         flex: 1,
@@ -1008,19 +1008,19 @@ const TestformNew = () => {
         borderColor: '#D1D5DB',
         alignItems: 'center',
         justifyContent: 'center',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: c.card,
       },
       optionRadioCorrect: {
         borderColor: '#28A164',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: c.card,
       },
       optionRadioSelected: {
         borderColor: '#28A164',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: c.card,
       },
       optionRadioWrong: {
         borderColor: '#E5484D',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: c.card,
       },
       optionRadioDot: {
         width: 10,
@@ -1068,7 +1068,7 @@ const TestformNew = () => {
         borderRadius: 12,
         borderWidth: 1.5,
         borderColor: '#E5E7EB',
-        backgroundColor: '#FFFFFF',
+        backgroundColor: c.card,
         alignItems: 'center',
         justifyContent: 'center',
       },
@@ -2311,10 +2311,10 @@ const TestformNew = () => {
     <ScreenWrapper
       scrollEnabled
       paddingHorizontal={0}
-      backgroundColor="#FFFFFF"
-      statusBarColor="#FFFFFF"
+      backgroundColor={colors.screenBg}
+      statusBarColor={colors.screenBg}
       footerUnScrollable={() => (
-        <View style={{backgroundColor: '#FFFFFF'}}>
+        <View style={{backgroundColor: colors.screenBg}}>
           {!isStudyMode ? (
             <View
               style={[
@@ -2525,7 +2525,7 @@ const TestformNew = () => {
                 family="Ionicons"
                 name="chevron-down"
                 size={14}
-                color="#64748B"
+                color={colors.textMuted}
               />
             </TouchableOpacity>
           ) : questionTimerLabel ? (
@@ -2558,7 +2558,7 @@ const TestformNew = () => {
           })}
           fontSize={24}
           fontFamily={fonts.jakartaBold}
-          color="#0F172A"
+          color={colors.textPrimary}
           lineHeight={32}
           removeTranslation
         />
@@ -2658,7 +2658,7 @@ const TestformNew = () => {
             })}
             fontSize={16}
             fontFamily={fonts.jakartaBold}
-            color="#0F172A"
+            color={colors.textPrimary}
             lineHeight={24}
             marginTop={14}
             removeTranslation
@@ -2783,8 +2783,8 @@ const TestformNew = () => {
                       fontFamily={fonts.jakartaSemiBold}
                       color={
                         state === 'correct' || state === 'selected'
-                          ? '#FFFFFF'
-                          : '#0F172A'
+                          ? colors.textOnAccent
+                          : colors.textPrimary
                       }
                       textAlign="center"
                       lineHeight={18}
@@ -2836,7 +2836,7 @@ const TestformNew = () => {
                       label={primaryText}
                       fontSize={12}
                       fontFamily={fonts.jakartaSemiBold}
-                      color="#0F172A"
+                      color={colors.textPrimary}
                       lineHeight={18}
                       removeTranslation
                     />
@@ -2915,7 +2915,7 @@ const TestformNew = () => {
                   label={text}
                   fontSize={isPrimary ? 13 : 12}
                   fontFamily={fonts.jakartaRegular}
-                  color={isPrimary ? '#0F172A' : '#64748B'}
+                  color={isPrimary ? colors.textPrimary : colors.textMuted}
                   lineHeight={isPrimary ? 20 : 18}
                   marginTop={isPrimary ? 0 : 6}
                   textAlign={lang === 'ur' || lang === 'ar' ? 'right' : 'left'}
@@ -2953,7 +2953,7 @@ const TestformNew = () => {
                     label={text}
                     fontSize={isPrimary ? 13 : 12}
                     fontFamily={fonts.jakartaRegular}
-                    color={isPrimary ? '#0F172A' : '#64748B'}
+                    color={isPrimary ? colors.textPrimary : colors.textMuted}
                     lineHeight={isPrimary ? 20 : 18}
                     marginTop={seen.size === 1 ? 0 : 6}
                     textAlign={
