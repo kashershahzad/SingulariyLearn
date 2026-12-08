@@ -108,7 +108,7 @@ const CourseEnroll = () => {
   const styles = useThemedStyles(createCourseEnrollStyles);
   const [expandedLessonId, setExpandedLessonId] = useState(null);
   const [lessons, setLessons] = useState([]);
-  const [loadingLessons, setLoadingLessons] = useState(false);
+  const [loadingLessons, setLoadingLessons] = useState(true);
   const [hasAccess, setHasAccess] = useState(false);
 
   const navigation = useNavigation();
@@ -374,27 +374,33 @@ const CourseEnroll = () => {
         />
       )}
       footerUnScrollable={
-        hasAccess
-          ? undefined
-          : () => (
-        <View style={styles.footerWrap}>
-          <CustomButton
-            title={
-              formattedPrice
-                ? t('screens.courseEnroll.enrollNowWithPrice', {
-                    price: formattedPrice,
-                  })
-                : t('screens.courseEnroll.enrollNow')
-            }
-            color={colors.textOnAccent}
-            backgroundColor={colors.accent}
-            borderRadius={999}
-            height={68}
-            fontSize={18}
-            onPress={handleEnrollPress}
-          />
-        </View>
-          )
+        loadingLessons
+          ? () => (
+              <View style={[styles.footerWrap, styles.footerLoader]}>
+                <ActivityIndicator size="large" color={colors.accent} />
+              </View>
+            )
+          : hasAccess
+            ? undefined
+            : () => (
+                <View style={styles.footerWrap}>
+                  <CustomButton
+                    title={
+                      formattedPrice
+                        ? t('screens.courseEnroll.enrollNowWithPrice', {
+                            price: formattedPrice,
+                          })
+                        : t('screens.courseEnroll.enrollNow')
+                    }
+                    color={colors.textOnAccent}
+                    backgroundColor={colors.accent}
+                    borderRadius={999}
+                    height={68}
+                    fontSize={18}
+                    onPress={handleEnrollPress}
+                  />
+                </View>
+              )
       }
       paddingHorizontal={0}>
       <ScrollView
@@ -598,6 +604,11 @@ const createCourseEnrollStyles = c =>
       backgroundColor: c.screenBg,
       paddingHorizontal: 16,
       paddingVertical: 20,
+    },
+    footerLoader: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      minHeight: 68,
     },
     curriculumHeaderRow: {
       flexDirection: 'row',
