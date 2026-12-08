@@ -1,6 +1,12 @@
-import {StyleSheet, View} from 'react-native';
-import React, {useCallback, useEffect, useRef, useState} from 'react';
+import {
+  ActivityIndicator,
+  StyleSheet,
+  TouchableOpacity,
+  View,
+} from 'react-native';
+import React, {useCallback, useEffect, useState} from 'react';
 import {useSelector} from 'react-redux';
+import LinearGradient from 'react-native-linear-gradient';
 
 import ScreenWrapper from '../../../components/ScreenWrapper';
 import Header2 from '../DmvLicenses/Molecules/Header2';
@@ -14,31 +20,26 @@ import {ToastMessage} from '../../../utils/ToastMessage';
 const NOTIFICATION_ITEMS = [
   {
     id: 'allow',
-    apiKey: 'allow_notifications',
     title: 'screens.profileNotifications.allow',
     subtitle: null,
   },
   {
     id: 'discount',
-    apiKey: 'discount_notifications',
     title: 'screens.profileNotifications.discountTitle',
     subtitle: 'screens.profileNotifications.discountSubtitle',
   },
   {
     id: 'system',
-    apiKey: 'system_notifications',
     title: 'screens.profileNotifications.systemTitle',
     subtitle: 'screens.profileNotifications.systemSubtitle',
   },
   {
     id: 'location',
-    apiKey: 'location_notifications',
     title: 'screens.profileNotifications.locationTitle',
     subtitle: 'screens.profileNotifications.locationSubtitle',
   },
   {
     id: 'payment',
-    apiKey: 'payment_notifications',
     title: 'screens.profileNotifications.paymentTitle',
     subtitle: 'screens.profileNotifications.paymentSubtitle',
   },
@@ -47,49 +48,13 @@ const NOTIFICATION_ITEMS = [
 const DEFAULT_TOGGLES = {
   allow: true,
   discount: true,
-  stores: false,
   system: true,
   location: true,
   payment: true,
-  category: true,
-  profileView: false,
 };
 
-const API_KEY_BY_ID = {
-  allow: 'allow_notifications',
-  discount: 'discount_notifications',
-  stores: 'stores_notifications',
-  system: 'system_notifications',
-  location: 'location_notifications',
-  payment: 'payment_notifications',
-  category: 'category_notifications',
-  profileView: 'profile_view_notifications',
-};
-
-const ID_BY_API_KEY = Object.fromEntries(
-  Object.entries(API_KEY_BY_ID).map(([id, key]) => [key, id]),
-);
-
-const buildSettingsPayload = toggles =>
-  Object.entries(API_KEY_BY_ID).map(([id, key]) => ({
-    key,
-    enabled: toggles[id] ? 1 : 0,
-  }));
-
-const parseSettingsToToggles = settings => {
-  if (!Array.isArray(settings)) {
-    return null;
-  }
-  const next = {...DEFAULT_TOGGLES};
-  settings.forEach(item => {
-    const id = ID_BY_API_KEY[item?.key];
-    if (!id) {
-      return;
-    }
-    next[id] = Number(item?.enabled) === 1 || item?.enabled === true;
-  });
-  return next;
-};
+const toBool = value =>
+  value === true || value === 1 || value === '1';
 
 const ProfileNotifications = () => {
   const token = useSelector(state => state.authConfig.token);
@@ -121,103 +86,145 @@ const ProfileNotifications = () => {
       switchWrap: {
         paddingTop: 2,
       },
+      switchDisabled: {
+        opacity: 0.45,
+      },
       divider: {
         height: 1,
         backgroundColor: c.divider,
+      },
+      updateBtn: {
+        marginTop: 24,
+        height: 48,
+        borderRadius: 10,
+        alignItems: 'center',
+        justifyContent: 'center',
+      },
+      updateDisabled: {
+        opacity: 0.7,
+      },
+      loaderWrap: {
+        flex: 1,
+        alignItems: 'center',
+        justifyContent: 'center',
       },
     }),
   );
 
   const [toggles, setToggles] = useState(DEFAULT_TOGGLES);
-  const [savingKey, setSavingKey] = useState(null);
-  const togglesRef = useRef(toggles);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
 
-  useEffect(() => {
-    togglesRef.current = toggles;
-  }, [toggles]);
-
-  const saveNotificationSettings = useCallback(
-    async nextToggles => {
-      if (!token) {
-        ToastMessage('Please login to update notification settings.', 'error');
-        return false;
-      }
-
-      const body = {
-        type: 'save_notification_settings',
-        user_id: String(token),
-        settings: buildSettingsPayload(nextToggles),
-      };
-      console.log('save_notification_settings body', body);
-
-      try {
-        const response = await ApiRequest(body);
-        console.log('save_notification_settings response', response);
-        if (response?.status === 200 && response?.data?.result !== false) {
-          return true;
-        }
-        ToastMessage(
-          response?.data?.message || 'Failed to save notification settings.',
-          'error',
-        );
-        return false;
-      } catch (error) {
-        console.log('save_notification_settings error', error);
-        ToastMessage('Failed to save notification settings.', 'error');
-        return false;
-      }
-    },
-    [token],
-  );
-
-  useEffect(() => {
-    let cancelled = false;
-    const loadSettings = async () => {
-      if (!token) {
-        return;
-      }
-      try {
-        const body = {
-          type: 'get_notification_settings',
-          user_id: String(token),
-        };
-        console.log('get_notification_settings body', body);
-        const response = await ApiRequest(body);
-        console.log('get_notification_settings response', response);
-        if (cancelled || response?.status !== 200) {
-          return;
-        }
-        const raw =
-          response?.data?.settings ||
-          response?.data?.data?.settings ||
-          response?.data?.data;
-        const parsed = parseSettingsToToggles(raw);
-        if (parsed) {
-          setToggles(parsed);
-        }
-      } catch (error) {
-        console.log('get_notification_settings error', error);
-      }
-    };
-    loadSettings();
-    return () => {
-      cancelled = true;
-    };
-  }, [token]);
-
-  const handleToggle = async (id, value) => {
-    if (savingKey) {
+  const loadSettings = useCallback(async () => {
+    if (!token) {
+      setLoading(false);
       return;
     }
-    const previous = togglesRef.current;
-    const next = {...previous, [id]: value};
-    setToggles(next);
-    setSavingKey(id);
-    const ok = await saveNotificationSettings(next);
-    if (!ok) {
-      setToggles(previous);
+
+    setLoading(true);
+    try {
+      const body = {
+        type: 'settings',
+        user_id: String(token),
+      };
+      console.log('[NOTIFICATIONS] get body', body);
+      const response = await ApiRequest(body);
+      console.log('[NOTIFICATIONS] get response', response);
+
+      const data =
+        response?.data?.settings ||
+        response?.data?.data?.settings ||
+        response?.data?.data ||
+        response?.data ||
+        {};
+      const allow = toBool(data.notification ?? data.allow_notifications);
+      const next = {
+        allow,
+        discount: toBool(data.discount_notifications),
+        system: toBool(data.system_notifications),
+        location: toBool(data.location_notifications),
+        payment: toBool(data.payment_notifications),
+      };
+
+      if (!allow) {
+        next.discount = false;
+        next.system = false;
+        next.location = false;
+        next.payment = false;
+      }
+
+      setToggles(next);
+    } catch (error) {
+      console.log('[NOTIFICATIONS] get error', error);
+      ToastMessage('Failed to load notification settings.', 'error', 'top');
+    } finally {
+      setLoading(false);
     }
-    setSavingKey(null);
+  }, [token]);
+
+  useEffect(() => {
+    loadSettings();
+  }, [loadSettings]);
+
+  const handleToggle = (id, value) => {
+    if (id !== 'allow' && !toggles.allow && value) {
+      return;
+    }
+
+    setToggles(prev => {
+      if (id === 'allow' && !value) {
+        return {
+          allow: false,
+          discount: false,
+          system: false,
+          location: false,
+          payment: false,
+        };
+      }
+
+      return {...prev, [id]: value};
+    });
+  };
+
+  const handleUpdate = async () => {
+    if (!token) {
+      ToastMessage('Please login to update notification settings.', 'error', 'top');
+      return;
+    }
+
+    setSaving(true);
+    try {
+      const body = {
+        type: 'update_settings',
+        user_id: String(token),
+        discount_notifications: toggles.allow && toggles.discount ? 1 : 0,
+        system_notifications: toggles.allow && toggles.system ? 1 : 0,
+        location_notifications: toggles.allow && toggles.location ? 1 : 0,
+        payment_notifications: toggles.allow && toggles.payment ? 1 : 0,
+      };
+      console.log('[NOTIFICATIONS] update body', body);
+      const response = await ApiRequest(body);
+      console.log('[NOTIFICATIONS] update response', response);
+
+      if (response?.status === 200 && response?.data?.result !== false) {
+        ToastMessage(
+          response?.data?.message || 'Notification settings updated.',
+          'success',
+          'top',
+        );
+      } else {
+        ToastMessage(
+          response?.data?.message || 'Failed to update notification settings.',
+          'error',
+          'top',
+        );
+      }
+    } catch (error) {
+      console.log('[NOTIFICATIONS] update error', error);
+      ToastMessage('Failed to update notification settings.', 'error', 'top');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -226,47 +233,83 @@ const ProfileNotifications = () => {
       headerUnScrollable={() => (
         <Header2 title="screens.profileNotifications.header" />
       )}>
-      <View style={styles.container}>
-        <View style={styles.card}>
-          {NOTIFICATION_ITEMS.map((item, index) => (
-            <View key={item.id}>
-              <View style={styles.row}>
-                <View style={styles.rowText}>
-                  <CustomText
-                    label={item.title}
-                    fontSize={16}
-                    fontFamily={fonts.jakartaSemiBold}
-                    color={colors.textPrimary}
-                    lineHeight={20}
-                  />
-                  {item.subtitle ? (
-                    <CustomText
-                      label={item.subtitle}
-                      fontSize={12}
-                      fontFamily={fonts.jakartaRegular}
-                      color={colors.textSecondary}
-                      lineHeight={16}
-                      marginTop={6}
-                    />
-                  ) : null}
-                </View>
-                <View style={styles.switchWrap}>
-                  <CustomToggle
-                    value={toggles[item.id]}
-                    onValueChange={value => handleToggle(item.id, value)}
-                    trackColorOn={colors.switchTrackOn}
-                    trackColorOff={colors.switchTrackOff}
-                    thumbColor={colors.switchThumb}
-                  />
-                </View>
-              </View>
-              {index < NOTIFICATION_ITEMS.length - 1 ? (
-                <View style={styles.divider} />
-              ) : null}
-            </View>
-          ))}
+      {loading ? (
+        <View style={styles.loaderWrap}>
+          <ActivityIndicator size="large" color={colors.accent} />
         </View>
-      </View>
+      ) : (
+        <View style={styles.container}>
+          <View style={styles.card}>
+            {NOTIFICATION_ITEMS.map((item, index) => (
+              <View key={item.id}>
+                <View style={styles.row}>
+                  <View style={styles.rowText}>
+                    <CustomText
+                      label={item.title}
+                      fontSize={16}
+                      fontFamily={fonts.jakartaSemiBold}
+                      color={colors.textPrimary}
+                      lineHeight={20}
+                    />
+                    {item.subtitle ? (
+                      <CustomText
+                        label={item.subtitle}
+                        fontSize={12}
+                        fontFamily={fonts.jakartaRegular}
+                        color={colors.textSecondary}
+                        lineHeight={16}
+                        marginTop={6}
+                      />
+                    ) : null}
+                  </View>
+                  <View
+                    style={[
+                      styles.switchWrap,
+                      item.id !== 'allow' &&
+                        !toggles.allow &&
+                        styles.switchDisabled,
+                    ]}>
+                    <CustomToggle
+                      value={toggles[item.id]}
+                      onValueChange={value => handleToggle(item.id, value)}
+                      disabled={item.id !== 'allow' && !toggles.allow}
+                      trackColorOn={colors.switchTrackOn}
+                      trackColorOff={colors.switchTrackOff}
+                      thumbColor={colors.switchThumb}
+                    />
+                  </View>
+                </View>
+                {index < NOTIFICATION_ITEMS.length - 1 ? (
+                  <View style={styles.divider} />
+                ) : null}
+              </View>
+            ))}
+          </View>
+
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={handleUpdate}
+            disabled={saving}>
+            <LinearGradient
+              colors={['#0298EF', '#015789']}
+              start={{x: 0.5, y: 0}}
+              end={{x: 0.5, y: 1}}
+              style={[styles.updateBtn, saving && styles.updateDisabled]}>
+              {saving ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <CustomText
+                  label="screens.profileNotifications.update"
+                  fontSize={16}
+                  fontFamily={fonts.jakartaSemiBold}
+                  color="#FFFFFF"
+                  lineHeight={22}
+                />
+              )}
+            </LinearGradient>
+          </TouchableOpacity>
+        </View>
+      )}
     </ScreenWrapper>
   );
 };

@@ -208,11 +208,6 @@ const index = ({navigation}) => {
     () => resolveLocalized(heroBanner?.subtitle, currentLanguage),
     [heroBanner, currentLanguage],
   );
-  const heroButtonText = useMemo(
-    () => resolveLocalized(heroBanner?.button_text, currentLanguage),
-    [heroBanner, currentLanguage],
-  );
-
   const fetchHomeData = useCallback(async () => {
     if (!token) {
       setHomeData(null);
@@ -359,7 +354,9 @@ const index = ({navigation}) => {
           body.category_id = String(selectedCategoryId);
         }
 
+        console.log('[COURSES API] request', body);
         const response = await ApiRequest(body);
+        console.log('[COURSES API] response', response);
 
         if (cancelled) {
           return;
@@ -445,6 +442,14 @@ const index = ({navigation}) => {
         appleProductId: String(course.apple_product_id || '').trim(),
         googleProductId: String(course.google_product_id || '').trim(),
         isPurchased: hasCourseAccess(course),
+        hasAudio:
+          course.has_audio === true ||
+          course.has_audio === 1 ||
+          course.has_audio === '1',
+        hasVideo:
+          course.has_video === true ||
+          course.has_video === 1 ||
+          course.has_video === '1',
       };
     });
   }, [courses, currentLanguage]);
@@ -633,27 +638,6 @@ const index = ({navigation}) => {
                     lineHeight={13}
                     marginTop={4}
                   />
-                  <TouchableOpacity
-                    activeOpacity={0.9}
-                    style={styles.exploreBtn}
-                    onPress={() => {
-                      setSelectedCategoryId('all');
-                      setSearch('');
-                    }}>
-                    <CustomText
-                      label={heroButtonText}
-                      removeTranslation
-                      fontSize={9}
-                      fontFamily={fonts.jakartaSemiBold}
-                      color="#FFFFFF"
-                    />
-                    <Icons
-                      family="Ionicons"
-                      name="chevron-forward"
-                      size={10}
-                      color="#FFFFFF"
-                    />
-                  </TouchableOpacity>
                 </View>
               </ImageBackground>
             </View>
@@ -938,7 +922,7 @@ const index = ({navigation}) => {
                 marginRight={20}
               />
             ) : (
-              <View style={styles.coursesGrid}>
+              <View style={styles.coursesList}>
                 {displayCourses.map(item => (
                   <TrendingCard
                     key={item.id}
@@ -946,6 +930,7 @@ const index = ({navigation}) => {
                     cover={item.cover}
                     title={item.title}
                     subtitle={item.subtitle}
+                    category={item.category}
                     tag={item.tag}
                     lessonCount={item.lessonCount}
                     questionCount={item.questionCount}
@@ -955,7 +940,8 @@ const index = ({navigation}) => {
                     googleProductId={item.googleProductId}
                     isPurchased={item.isPurchased}
                     isLoggedIn={isLoggedIn}
-                    compact
+                    hasAudio={item.hasAudio}
+                    hasVideo={item.hasVideo}
                   />
                 ))}
               </View>
@@ -1153,17 +1139,6 @@ const styles = StyleSheet.create({
   },
   heroTitleAccent: {
     color: '#0298EF',
-  },
-  exploreBtn: {
-    marginTop: 10,
-    alignSelf: 'flex-start',
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 1,
-    backgroundColor: '#0298EF',
-    borderRadius: 7,
-    paddingHorizontal: 9,
-    paddingVertical: 3,
   },
   chipsScroll: {
     marginTop: 16,
@@ -1364,11 +1339,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginRight: 20,
   },
-  coursesGrid: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    justifyContent: 'space-between',
-    rowGap: 12,
+  coursesList: {
     marginRight: 20,
     marginTop: 8,
   },

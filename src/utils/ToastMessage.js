@@ -1,6 +1,7 @@
+import {Dimensions} from 'react-native';
 import Snackbar from 'react-native-snackbar';
 
-export const ToastMessage = (message, type = 'text') => {
+export const ToastMessage = (message, type = 'text', position = 'bottom') => {
   if (typeof message === 'string') {
     let backgroundColor;
     switch (type) {
@@ -14,10 +15,16 @@ export const ToastMessage = (message, type = 'text') => {
         backgroundColor = '#323232'; // Default background color
     }
 
+    const screenHeight = Dimensions.get('window').height;
+    // Snackbar only supports bottom anchor; large marginBottom pushes it near the top.
+    const marginBottom =
+      position === 'top' ? Math.max(screenHeight - 140, 80) : 0;
+
     Snackbar.show({
       text: message,
-      duration: Snackbar.LENGTH_SHORT, // You can use LENGTH_LONG or LENGTH_INDEFINITE as needed
-      backgroundColor, // Dynamic background color
+      duration: Snackbar.LENGTH_SHORT,
+      backgroundColor,
+      marginBottom,
     });
   } else {
     return;

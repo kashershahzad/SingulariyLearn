@@ -1,8 +1,8 @@
 import {
   ActivityIndicator,
   Linking,
+  Platform,
   StyleSheet,
-  ImageBackground,
   View,
   TouchableOpacity,
 } from 'react-native';
@@ -10,15 +10,46 @@ import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
 import {useNavigation, useRoute} from '@react-navigation/native';
 import {useSelector} from 'react-redux';
 import {useTranslation} from 'react-i18next';
+import ReactNativeBlobUtil from 'react-native-blob-util';
 import ScreenWrapper from '../../../components/ScreenWrapper';
 import Header from '../courseEnroll/header';
 import {Images} from '../../../assets/images';
 import CustomText from '../../../components/CustomText';
 import fonts from '../../../assets/fonts';
 import ImageFast from '../../../components/ImageFast';
+import Icons from '../../../components/Icons';
 import CircularProgress from '../../../components/CircularProgress';
 import {ApiRequest} from '../../../services/ApiRequest';
 import {ToastMessage} from '../../../utils/ToastMessage';
+
+const CERTIFICATE_BASE_URL = 'https://7tracking.com/singularity_learn/';
+
+const resolveCertificateUrl = url => {
+  const trimmed = String(url || '').trim();
+  if (!trimmed) {
+    return '';
+  }
+  if (/^https?:\/\//i.test(trimmed)) {
+    return trimmed;
+  }
+  if (trimmed.startsWith('//')) {
+    return `https:${trimmed}`;
+  }
+  return `${CERTIFICATE_BASE_URL}${trimmed.replace(/^\//, '')}`;
+};
+
+const getCertificateFileName = (url, courseId) => {
+  try {
+    const cleanPath = String(url || '').split('?')[0];
+    const lastPart = cleanPath.split('/').pop() || '';
+    if (lastPart && /\.[a-z0-9]+$/i.test(lastPart)) {
+      return decodeURIComponent(lastPart);
+    }
+  } catch {
+    // fall through
+  }
+  return `certificate_${courseId || 'course'}.pdf`;
+};
 
 const parseLocalized = (value, lang) => {
   if (!value) {
@@ -84,6 +115,7 @@ const CourseDetails = () => {
 
   const [detail, setDetail] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [downloadingCertificate, setDownloadingCertificate] = useState(false);
   const [expandedLessonId, setExpandedLessonId] = useState('');
   const didSetInitialExpand = useRef(false);
 
@@ -104,6 +136,7 @@ const CourseDetails = () => {
           user_id: token,
           course_id: courseId,
         });
+        console.log('response', response);
 
         if (cancelled) {
           return;
@@ -164,7 +197,9 @@ const CourseDetails = () => {
       0,
   );
   const certificateAvailable = hasTruthyFlag(detail?.certificate?.available);
-  const certificateUrl = String(detail?.certificate?.download_url || '').trim();
+  const certificateUrl = resolveCertificateUrl(
+    detail?.certificate?.download_url || detail?.certificate?.url || '',
+  );
 
   const statsData = useMemo(
     () => [
@@ -238,17 +273,54 @@ const CourseDetails = () => {
       return;
     }
 
-    try {
-      const canOpen = await Linking.canOpenURL(certificateUrl);
-      if (canOpen) {
-        await Linking.openURL(certificateUrl);
-      } else {
-        ToastMessage(t('screens.courseDetails.certLinkFailed'), 'error');
-      }
-    } catch {
-      ToastMessage(t('screens.courseDetails.certDownloadFailed'), 'error');
+    if (downloadingCertificate) {
+      return;
     }
-  }, [certificateUrl, t]);
+
+    setDownloadingCertificate(true);
+    const fileName = getCertificateFileName(certificateUrl, courseId);
+
+    try {
+      if (Platform.OS === 'android') {
+        await ReactNativeBlobUtil.config({
+          fileCache: true,
+          addAndroidDownloads: {
+            useDownloadManager: true,
+            notification: true,
+            title: fileName,
+            description: t('screens.courseDetails.downloadCertificate'),
+            mime: 'application/pdf',
+            mediaScannable: true,
+            path: `${ReactNativeBlobUtil.fs.dirs.DownloadDir}/${fileName}`,
+          },
+        }).fetch('GET', certificateUrl);
+      } else {
+        const path = `${ReactNativeBlobUtil.fs.dirs.DocumentDir}/${fileName}`;
+        const result = await ReactNativeBlobUtil.config({
+          fileCache: true,
+          path,
+        }).fetch('GET', certificateUrl);
+
+        try {
+          await ReactNativeBlobUtil.ios.previewDocument(result.path());
+        } catch {
+          await Linking.openURL(certificateUrl);
+        }
+      }
+
+      ToastMessage(t('screens.courseDetails.certDownloadSuccess'), 'success');
+    } catch (error) {
+      console.log('certificate download failed', error);
+      try {
+        await Linking.openURL(certificateUrl);
+        ToastMessage(t('screens.courseDetails.certDownloadSuccess'), 'success');
+      } catch {
+        ToastMessage(t('screens.courseDetails.certDownloadFailed'), 'error');
+      }
+    } finally {
+      setDownloadingCertificate(false);
+    }
+  }, [certificateUrl, courseId, downloadingCertificate, t]);
 
   const navigateToStudy = useCallback(
     lesson => {
@@ -326,11 +398,13 @@ const CourseDetails = () => {
       scrollEnabled
       paddingHorizontal={0}
       headerUnScrollable={() => <Header title="screens.courseDetails.header" />}>
-      <ImageBackground
-        source={heroImage ? {uri: heroImage} : Images.herobg}
-        style={styles.backgroundImage}
-        imageStyle={heroImage ? styles.heroImageStyle : undefined}>
-        <View style={styles.container}>
+      <View style={styles.heroSection}>
+        <ImageFast
+          source={heroImage ? {uri: String(heroImage)} : Images.herobg}
+          style={styles.coverImage}
+          resizeMode="cover"
+        />
+        <View style={styles.heroTextWrap}>
           {(showCompletedBadge || isCompleted) && (
             <View style={styles.titleContainer}>
               <ImageFast
@@ -350,23 +424,25 @@ const CourseDetails = () => {
           <CustomText
             label={courseTitle}
             fontFamily={fonts.jakartaSemiBold}
-            fontSize={48}
+            fontSize={28}
             color="#1B1B24"
-            lineHeight={56}
-            width={'80%'}
-            marginTop={20}
+            lineHeight={36}
+            marginTop={showCompletedBadge || isCompleted ? 12 : 0}
             removeTranslation
           />
-          <CustomText
-            label={courseDescription}
-            fontFamily={fonts.jakartaRegular}
-            fontSize={18}
-            color="#464555"
-            marginTop={10}
-            removeTranslation
-          />
+          {!!courseDescription && (
+            <CustomText
+              label={courseDescription}
+              fontFamily={fonts.jakartaRegular}
+              fontSize={15}
+              color="#464555"
+              lineHeight={22}
+              marginTop={8}
+              removeTranslation
+            />
+          )}
         </View>
-      </ImageBackground>
+      </View>
       <View style={styles.courseInfoContainer}>
         <View style={styles.infoCard}>
           <ImageFast
@@ -411,15 +487,20 @@ const CourseDetails = () => {
             <TouchableOpacity
               style={[
                 styles.downloadButton,
-                !certificateUrl && styles.downloadButtonDisabled,
+                (!certificateUrl || downloadingCertificate) &&
+                  styles.downloadButtonDisabled,
               ]}
-              disabled={!certificateUrl}
+              disabled={!certificateUrl || downloadingCertificate}
               onPress={handleDownloadCertificate}>
-              <ImageFast
-                source={Images.download}
-                style={{width: 16, height: 16}}
-                resizeMode="contain"
-              />
+              {downloadingCertificate ? (
+                <ActivityIndicator size="small" color="#FFFFFF" />
+              ) : (
+                <ImageFast
+                  source={Images.download}
+                  style={{width: 16, height: 16}}
+                  resizeMode="contain"
+                />
+              )}
               <CustomText
                 label="screens.courseDetails.downloadCertificate"
                 fontFamily={fonts.jakartaBold}
@@ -559,11 +640,14 @@ const CourseDetails = () => {
                       ]}
                       activeOpacity={0.8}
                       onPress={() => navigateToPractice(lessonItem)}>
-                      <ImageFast
-                        source={Images.pratise}
-                        style={styles.lessonActionIcon}
-                        resizeMode="contain"
-                      />
+                      <View style={styles.lessonActionIconWrap}>
+                        <Icons
+                          family="Ionicons"
+                          name="document-text-outline"
+                          size={20}
+                          color="#0298EF"
+                        />
+                      </View>
                       <CustomText
                         label="screens.courseDetails.practice"
                         fontFamily={fonts.jakartaSemiBold}
@@ -588,14 +672,19 @@ const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 20,
   },
-  backgroundImage: {
+  heroSection: {
     width: '100%',
-    paddingVertical: 20,
-    paddingBottom: 40,
+    backgroundColor: '#FFFFFF',
   },
-  heroImageStyle: {
-    resizeMode: 'cover',
-    opacity: 0.35,
+  coverImage: {
+    width: '100%',
+    height: 220,
+    backgroundColor: '#E8EEF5',
+  },
+  heroTextWrap: {
+    paddingHorizontal: 20,
+    paddingTop: 16,
+    paddingBottom: 20,
   },
   titleContainer: {
     flexDirection: 'row',
@@ -606,7 +695,6 @@ const styles = StyleSheet.create({
     borderRadius: 999,
     paddingHorizontal: 10,
     paddingVertical: 5,
-    marginTop: 50,
   },
   courseInfoContainer: {
     padding: 20,
@@ -708,6 +796,12 @@ const styles = StyleSheet.create({
   lessonActionIcon: {
     width: 20,
     height: 20,
+  },
+  lessonActionIconWrap: {
+    width: 20,
+    height: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   loaderContainer: {
     flex: 1,

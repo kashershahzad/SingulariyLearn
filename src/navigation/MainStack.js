@@ -57,6 +57,7 @@ import HelpAndSupport from '../screens/Main/Profile/HelpAndSupport';
 import Settings from '../screens/Main/Profile/Settings';
 import ProfileNotifications from '../screens/Main/Profile/ProfileNotifications';
 import Payments from '../screens/Main/Profile/Payments';
+import PaymentReceipt from '../screens/Main/Profile/PaymentReceipt';
 import About from '../screens/Main/Profile/About';
 import Bookmarks from '../screens/Main/Bookmarks';
 import Home from '../screens/Main/Home';
@@ -145,6 +146,7 @@ const MainStack = () => {
         component={ProfileNotifications}
       />
       <Stack.Screen name="Payments" component={Payments} />
+      <Stack.Screen name="PaymentReceipt" component={PaymentReceipt} />
       <Stack.Screen name="Bookmarks" component={Bookmarks} />
       <Stack.Screen name="Home" component={Home} />
       <Stack.Screen name="ReviewMistakes" component={ReviewMistakes} />

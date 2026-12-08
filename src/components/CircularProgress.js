@@ -57,7 +57,7 @@ const CircularProgress = ({
           removeTranslation
           fontFamily={fonts.bold}
           fontSize={percentageTextSize}
-          lineHeight={44}
+          lineHeight={Math.round(percentageTextSize * 1.15)}
           textAlign="center"
           color={resolvedPercentColor}
         />
@@ -67,8 +67,9 @@ const CircularProgress = ({
             removeTranslation
             fontFamily={fonts.jakartaBold}
             fontSize={descTextSize}
-            lineHeight={8}
+            lineHeight={12}
             textAlign="center"
+            marginTop={2}
             color={resolvedDescColor}
           />
         )}

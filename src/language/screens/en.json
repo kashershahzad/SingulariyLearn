@@ -19,7 +19,9 @@
     "lessonsAudio": "{{count}} Lessons • Audio Support",
     "questionsCount": "{{count}} Questions",
     "lessonsCountMeta": "{{count}} Lessons",
-    "audioSupport": "Audio Support",
+    "audioSupport": "Audio Learning",
+    "videoSupport": "Video Learning",
+    "audioVideoSupport": "Audio & Video",
     "whyLearn": "Why Learn With Us?",
     "whyExpert": "Expert Content",
     "whyExpertDesc": "Up-to-date and accurate questions.",
@@ -139,7 +141,8 @@
     "loadFailed": "Failed to load course details",
     "certNotAvailable": "Certificate download is not available yet",
     "certLinkFailed": "Unable to open certificate link",
-    "certDownloadFailed": "Unable to download certificate"
+    "certDownloadFailed": "Unable to download certificate",
+    "certDownloadSuccess": "Certificate downloaded successfully"
   },
   "lessonDetail": {
     "markComplete": "Mark as Complete",
@@ -255,11 +258,21 @@
     "name": "Name",
     "email": "Email",
     "message": "Message",
+    "messagePlaceholder": "Type your message...",
+    "newMessage": "New Message",
     "send": "Send",
+    "you": "You",
+    "supportTeam": "Support",
+    "replyingTo": "Replying to",
+    "waitingReply": "Waiting for support reply...",
+    "emptyTitle": "No messages yet",
+    "emptySubtitle": "Send a message and our team will reply here.",
+    "messageRequired": "Please type a message.",
     "missingFieldsTitle": "Missing fields",
     "missingFieldsBody": "Please fill Name, Email, and Message.",
     "loginRequired": "Please login to send a message.",
     "sendFailed": "Failed to send message.",
+    "loadFailed": "Failed to load support messages.",
     "thankYou": "Thank you for contacting us.",
     "genericError": "Something went wrong. Please try again."
   },
@@ -269,7 +282,8 @@
     "notificationTitle": "Notification",
     "notificationSubtitle": "Manage your notification preferences for the app.",
     "profileViewTitle": "Profile View",
-    "profileViewSubtitle": "Check your profile notification"
+    "profileViewSubtitle": "Check your profile notification",
+    "update": "Update"
   },
   "about": {
     "header": "About",
@@ -293,7 +307,8 @@
     "locationTitle": "Location notifications",
     "locationSubtitle": "Location-based alerts and reminders.",
     "paymentTitle": "Payment notifications",
-    "paymentSubtitle": "Payment confirmations and billing updates."
+    "paymentSubtitle": "Payment confirmations and billing updates.",
+    "update": "Update"
   },
   "payments": {
     "header": "Payments",
@@ -306,7 +321,16 @@
     "transactionId": "Transaction ID",
     "courseNumber": "Course #{{id}}",
     "instructor": "Instructor",
-    "noValue": "—"
+    "noValue": "—",
+    "receiptHeader": "Payment Receipt",
+    "receiptTitle": "Payment Receipt",
+    "receiptSubtitle": "Details for this purchase",
+    "receiptCourse": "Course",
+    "amountPaid": "Amount Paid",
+    "paid": "Paid",
+    "paymentDetails": "Payment Details",
+    "purchaseId": "Purchase ID",
+    "paymentMethod": "Payment Method"
   },
   "bookmarks": {
     "header": "Bookmarks",

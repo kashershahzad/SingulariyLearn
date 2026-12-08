@@ -255,6 +255,7 @@ const Payments = () => {
 
         return {
           id: String(item.id),
+          purchaseId: String(item.id || ''),
           courseId,
           courseTitle,
           instructor: course?.instructor || t('screens.payments.instructor'),
@@ -264,24 +265,17 @@ const Payments = () => {
             t('screens.payments.noValue'),
           ),
           transactionId: item.pi_id || t('screens.payments.noValue'),
+          paymentMethod: item.payment_method || item.method || '',
           cover: course?.cover || course?.icon || '',
         };
       });
   }, [userData?.purchase, courseMap, currentLanguage, t]);
 
-  const totalSpent = useMemo(() => {
-    const purchases = Array.isArray(userData?.purchase) ? userData.purchase : [];
-    const total = purchases
-      .filter(item => String(item?.course_id || '0') !== '0')
-      .reduce((sum, item) => sum + (Number(item.amount) || 0), 0);
-    return formatAmount(total);
-  }, [userData?.purchase]);
-
-  const handleOpenCourse = courseId => {
-    if (!courseId) {
+  const handleOpenReceipt = payment => {
+    if (!payment) {
       return;
     }
-    navigation.navigate('CourseDetails', {courseId});
+    navigation.navigate('PaymentReceipt', {payment});
   };
 
   return (
@@ -372,7 +366,7 @@ const Payments = () => {
               key={payment.id}
               activeOpacity={0.85}
               style={styles.paymentCard}
-              onPress={() => handleOpenCourse(payment.courseId)}>
+              onPress={() => handleOpenReceipt(payment)}>
               <View style={styles.paymentHeader}>
                 <View style={styles.courseIconWrap}>
                   {payment.cover ? (

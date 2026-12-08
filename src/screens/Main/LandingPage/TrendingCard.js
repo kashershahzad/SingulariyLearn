@@ -1,12 +1,15 @@
-import {StyleSheet, View, TouchableOpacity} from 'react-native';
+import {StyleSheet, View, TouchableOpacity, Text} from 'react-native';
 import React from 'react';
 import {useTranslation} from 'react-i18next';
 import ImageFast from '../../../components/ImageFast';
 import {Images} from '../../../assets/images';
-import CustomText from '../../../components/CustomText';
 import fonts from '../../../assets/fonts';
+import Icons from '../../../components/Icons';
 import {useNavigation} from '@react-navigation/native';
 import {pushStackScreen} from '../../../navigation/pushStackScreen';
+
+// Backend course covers are 1024x637
+const COVER_ASPECT_RATIO = 1024 / 637;
 
 const TrendingCard = ({
   courseId,
@@ -15,6 +18,7 @@ const TrendingCard = ({
   price = '',
   priceRaw,
   subtitle = '',
+  category = '',
   lessonCount = 0,
   questionCount = 0,
   tag = '',
@@ -22,7 +26,8 @@ const TrendingCard = ({
   googleProductId = '',
   isPurchased = false,
   isLoggedIn = false,
-  compact = false,
+  hasAudio = false,
+  hasVideo = false,
 }) => {
   const navigation = useNavigation();
   const {t} = useTranslation();
@@ -53,87 +58,96 @@ const TrendingCard = ({
     navigation.navigate('NewLogin');
   };
 
-  const countValue = Number(questionCount) || Number(lessonCount) || 0;
-  const countLabel = Number(questionCount)
-    ? t('screens.landing.questionsCount', {count: countValue})
-    : countValue
-      ? t('screens.landing.lessonsCountMeta', {count: countValue})
-      : '';
-  const metaLabel = [countLabel, t('screens.landing.audioSupport')]
-    .filter(Boolean)
-    .join(' • ');
+  const countValue = Number(lessonCount) || Number(questionCount) || 0;
+  const countLabel = countValue
+    ? t('screens.landing.lessonsCountMeta', {count: countValue})
+    : '';
+
+  const mediaLabel =
+    hasAudio && hasVideo
+      ? t('screens.landing.audioVideoSupport')
+      : hasVideo
+        ? t('screens.landing.videoSupport')
+        : hasAudio
+          ? t('screens.landing.audioSupport')
+          : '';
+  const mediaIcon =
+    hasVideo && !hasAudio
+      ? 'videocam-outline'
+      : hasAudio && hasVideo
+        ? 'play-circle-outline'
+        : 'volume-medium-outline';
 
   return (
     <TouchableOpacity
       activeOpacity={0.9}
       onPress={handleCardPress}
-      style={[styles.wrapper, compact && styles.wrapperCompact]}>
-      <View style={[styles.container, compact && styles.containerCompact]}>
-        <View style={[styles.imageClip, compact && styles.imageClipCompact]}>
-          <ImageFast
-            source={cover ? {uri: String(cover)} : Images.trendingpicture}
-            style={styles.image}
-            resizeMode="cover"
-          />
-        </View>
-
-        <View style={[styles.body, compact && styles.bodyCompact]}>
-          <View style={[styles.titleBlock, compact && styles.titleBlockCompact]}>
-            <CustomText
-              label={title}
-              fontFamily={fonts.jakartaBold}
-              fontSize={compact ? 12 : 15}
-              color="#1B1B24"
-              lineHeight={compact ? 16 : 20}
-              numberOfLines={2}
-              removeTranslation
+      style={styles.wrapper}>
+      <View style={styles.container}>
+        <View style={styles.topRow}>
+          <View style={styles.imageClip}>
+            <ImageFast
+              source={cover ? {uri: String(cover)} : Images.trendingpicture}
+              style={styles.image}
+              resizeMode="contain"
             />
           </View>
 
-          <CustomText
-            label={metaLabel || ' '}
-            fontFamily={fonts.jakartaRegular}
-            fontSize={compact ? 10 : 12}
-            color="#8E94A3"
-            marginTop={4}
-            numberOfLines={1}
-            removeTranslation
-          />
+          <View style={styles.body}>
+            <Text style={styles.title} numberOfLines={2}>
+              {title}
+            </Text>
 
-          <View style={[styles.footer, compact && styles.footerCompact]}>
-            <View style={compact ? styles.priceWrapCompact : styles.priceWrap}>
-              <CustomText
-                label={price || '$0.00'}
-                fontFamily={fonts.jakartaBold}
-                fontSize={compact ? 18 : 16}
-                color="#1B1B24"
-                numberOfLines={1}
-                removeTranslation
-              />
+            <View style={styles.metaRow}>
+              {!!countLabel && (
+                <View style={styles.metaItem}>
+                  <Icons
+                    family="Ionicons"
+                    name="book-outline"
+                    size={12}
+                    color="#0298EF"
+                  />
+                  <Text style={styles.metaText} numberOfLines={1}>
+                    {countLabel}
+                  </Text>
+                </View>
+              )}
+
+              {!!countLabel && !!mediaLabel && (
+                <Text style={styles.metaDivider}>|</Text>
+              )}
+
+              {!!mediaLabel && (
+                <View style={[styles.metaItem, styles.metaItemFlex]}>
+                  <Icons
+                    family="Ionicons"
+                    name={mediaIcon}
+                    size={12}
+                    color="#0298EF"
+                  />
+                  <Text style={styles.metaText} numberOfLines={1}>
+                    {mediaLabel}
+                  </Text>
+                </View>
+              )}
             </View>
-            <TouchableOpacity
-              activeOpacity={0.85}
-              onPress={handleActionPress}
-              style={[
-                styles.actionBtn,
-                compact && styles.actionBtnCompact,
-                isPurchased ? styles.purchasedBtn : styles.viewBtn,
-              ]}
-              hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}>
-              <CustomText
-                label={
-                  isPurchased
-                    ? 'screens.landing.purchased'
-                    : 'screens.landing.viewCourse'
-                }
-                fontFamily={fonts.jakartaSemiBold}
-                fontSize={compact ? 11 : 10}
-                color={isPurchased ? '#0298EF' : '#FFFFFF'}
-                numberOfLines={1}
-              />
-            </TouchableOpacity>
           </View>
         </View>
+
+        <TouchableOpacity
+          activeOpacity={0.85}
+          onPress={handleActionPress}
+          style={styles.actionBtn}>
+          <Text style={styles.actionText}>
+            {t('screens.landing.viewCourse')}
+          </Text>
+          <Icons
+            family="Ionicons"
+            name="chevron-forward"
+            size={14}
+            color="#FFFFFF"
+          />
+        </TouchableOpacity>
       </View>
     </TouchableOpacity>
   );
@@ -143,93 +157,89 @@ export default TrendingCard;
 
 const styles = StyleSheet.create({
   wrapper: {
-    marginVertical: 8,
-    marginRight: 20,
-  },
-  wrapperCompact: {
-    width: '48%',
-    maxWidth: '48%',
-    marginRight: 0,
-    marginVertical: 0,
+    width: '100%',
+    marginBottom: 12,
   },
   container: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 14,
+    borderRadius: 16,
     borderWidth: 1,
     borderColor: '#E8EEF5',
-    overflow: 'hidden',
+    padding: 12,
   },
-  containerCompact: {
-    width: '100%',
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
   },
   imageClip: {
-    width: '100%',
-    height: 120,
-    backgroundColor: '#E8EEF5',
-  },
-  imageClipCompact: {
-    height: 100,
+    width: 112,
+    aspectRatio: COVER_ASPECT_RATIO,
+    borderRadius: 12,
+    backgroundColor: '#F3F6FA',
+    overflow: 'hidden',
+    marginRight: 10,
   },
   image: {
     width: '100%',
     height: '100%',
   },
   body: {
-    paddingHorizontal: 10,
-    paddingTop: 8,
-    paddingBottom: 10,
-  },
-  bodyCompact: {
-    paddingBottom: 12,
-  },
-  titleBlock: {
-    minHeight: 32,
-    justifyContent: 'flex-start',
-  },
-  titleBlockCompact: {
-    minHeight: 32,
-  },
-  footer: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginTop: 8,
-    gap: 6,
-  },
-  footerCompact: {
-    flexDirection: 'column',
-    alignItems: 'stretch',
-    gap: 6,
-    marginTop: 6,
-  },
-  priceWrap: {
     flex: 1,
     minWidth: 0,
-    marginRight: 4,
-  },
-  priceWrapCompact: {
-    width: '100%',
-  },
-  actionBtn: {
-    minHeight: 30,
-    borderRadius: 8,
-    paddingHorizontal: 10,
-    paddingVertical: 6,
-    alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
+  },
+  title: {
+    fontFamily: fonts.jakartaBold,
+    fontSize: 13,
+    lineHeight: 17,
+    color: '#1B1B24',
+  },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 6,
+    maxWidth: '100%',
+  },
+  metaItem: {
+    flexDirection: 'row',
+    alignItems: 'center',
     flexShrink: 0,
   },
-  actionBtnCompact: {
-    width: '100%',
-    minHeight: 34,
-    paddingVertical: 8,
+  metaItemFlex: {
+    flexShrink: 1,
+    minWidth: 0,
   },
-  viewBtn: {
+  metaText: {
+    fontFamily: fonts.jakartaMedium,
+    fontSize: 10,
+    lineHeight: 13,
+    color: '#5B6472',
+    marginLeft: 3,
+    flexShrink: 1,
+  },
+  metaDivider: {
+    fontFamily: fonts.jakartaRegular,
+    fontSize: 10,
+    lineHeight: 13,
+    color: '#C5CAD3',
+    marginHorizontal: 5,
+  },
+  actionBtn: {
+    marginTop: 12,
     backgroundColor: '#0298EF',
+    borderRadius: 10,
+    minHeight: 40,
+    paddingHorizontal: 14,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
   },
-  purchasedBtn: {
-    borderWidth: 1,
-    borderColor: '#0298EF',
-    backgroundColor: '#EAF8FF',
+  actionText: {
+    fontFamily: fonts.jakartaSemiBold,
+    fontSize: 13,
+    lineHeight: 16,
+    color: '#FFFFFF',
   },
 });
