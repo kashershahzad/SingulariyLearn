@@ -78,6 +78,7 @@ const StudyModuleCard = ({
   currentLanguage,
   courseTitle,
   selectedOption = 'Study',
+  screenFocusKey = 0,
   onRequestScrollIntoView,
 }) => {
   const navigation = useNavigation();
@@ -233,7 +234,7 @@ const StudyModuleCard = ({
     setIsExpanded(false);
     setLessons([]);
     setLoadingLessons(false);
-  }, [data.id, selectedOption]);
+  }, [data.id, selectedOption, screenFocusKey]);
 
   const isMockTestMode = selectedOption === MOCK_TEST_OPTION;
   const isPracticeSetsMode = selectedOption === PRACTICE_SETS_OPTION;

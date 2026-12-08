@@ -87,13 +87,14 @@ const formatPrice = value => {
   return `$${amount.toFixed(2)}`;
 };
 
+const isTruthyFlag = value =>
+  value === true || value === 1 || value === '1';
+
 const hasCourseAccess = course =>
-  course?.user_has_access === true ||
-  course?.user_has_access === 1 ||
-  course?.user_has_access === '1' ||
-  course?.user_purchased === true ||
-  course?.user_purchased === 1 ||
-  course?.user_purchased === '1';
+  isTruthyFlag(course?.user_purchased) ||
+  isTruthyFlag(course?.is_purchased) ||
+  isTruthyFlag(course?.purchased) ||
+  isTruthyFlag(course?.user_has_access);
 
 const ALL_COURSES_CHIP_ID = 'all';
 
@@ -190,6 +191,7 @@ const index = ({navigation}) => {
   const [loadingCategories, setLoadingCategories] = useState(true);
   const [courses, setCourses] = useState([]);
   const [loadingCourses, setLoadingCourses] = useState(true);
+  const [hasPurchasedCourse, setHasPurchasedCourse] = useState(false);
   const [homeData, setHomeData] = useState(null);
   const [heroBanner, setHeroBanner] = useState(null);
   const currentLanguage = useSelector(state => state.language.language);
@@ -214,6 +216,7 @@ const index = ({navigation}) => {
   const fetchHomeData = useCallback(async () => {
     if (!token) {
       setHomeData(null);
+      setHasPurchasedCourse(false);
       return;
     }
     try {
@@ -363,13 +366,41 @@ const index = ({navigation}) => {
         }
 
         if (response?.status === 200) {
-          setCourses(response.data?.data ?? []);
+          const list = response.data?.data ?? [];
+          setCourses(list);
+          if (isLoggedIn) {
+            const anyPurchased = list.some(hasCourseAccess);
+            console.log('[HOME] course purchase check', {
+              category: selectedCategoryId,
+              anyPurchased,
+              flags: list.map(c => ({
+                id: c.id,
+                user_purchased: c.user_purchased,
+                is_purchased: c.is_purchased,
+                user_has_access: c.user_has_access,
+              })),
+            });
+            // "all" is source of truth; filtered lists only confirm purchase
+            if (selectedCategoryId === 'all') {
+              setHasPurchasedCourse(anyPurchased);
+            } else if (anyPurchased) {
+              setHasPurchasedCourse(true);
+            }
+          } else {
+            setHasPurchasedCourse(false);
+          }
         } else {
           setCourses([]);
+          if (selectedCategoryId === 'all') {
+            setHasPurchasedCourse(false);
+          }
         }
       } catch {
         if (!cancelled) {
           setCourses([]);
+          if (selectedCategoryId === 'all') {
+            setHasPurchasedCourse(false);
+          }
         }
       } finally {
         if (!cancelled) {
@@ -439,6 +470,12 @@ const index = ({navigation}) => {
   const displayCourses = searchQuery ? searchResults : mappedCourses;
 
   const continueLearning = homeData?.continue_learning;
+  // app_home often returns continue_learning even without purchase — do NOT treat it as owned
+  const showOwnedLearningSections = isLoggedIn && hasPurchasedCourse;
+  const canShowContinueLearning =
+    showOwnedLearningSections &&
+    continueLearning &&
+    continueLearning.has_data !== false;
   const continueTitle =
     parseLocalized(continueLearning?.lesson_title, currentLanguage) ||
     parseLocalized(continueLearning?.lesson?.name, currentLanguage) ||
@@ -681,7 +718,7 @@ const index = ({navigation}) => {
             </ScrollView>
           </FadeInView>
 
-          {!isFilteredView && isLoggedIn && continueLearning ? (
+          {!isFilteredView && canShowContinueLearning ? (
             <FadeInView delay={220}>
               <View style={styles.continueSection}>
                 <View style={styles.continueHeader}>
@@ -773,7 +810,7 @@ const index = ({navigation}) => {
             </FadeInView>
           ) : null}
 
-          {!isFilteredView ? (
+          {!isFilteredView && showOwnedLearningSections ? (
             <FadeInView delay={230}>
               <View style={styles.quickSection}>
                 <CustomText
@@ -1331,7 +1368,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
-    columnGap: 10,
     rowGap: 12,
     marginRight: 20,
     marginTop: 8,

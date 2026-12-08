@@ -6,7 +6,7 @@ import {
   View,
 } from 'react-native';
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {useNavigation, useRoute} from '@react-navigation/native';
+import {useFocusEffect, useNavigation, useRoute} from '@react-navigation/native';
 import {useTranslation} from 'react-i18next';
 import {useSelector} from 'react-redux';
 import ScreenWrapper from '../../../components/ScreenWrapper';
@@ -97,6 +97,8 @@ const Study = () => {
   const [selectedOption, setSelectedOption] = useState('Study');
   const [courses, setCourses] = useState([]);
   const [loadingCourses, setLoadingCourses] = useState(true);
+  // Bumps on every screen focus so lesson cards collapse + drop cached lessons
+  const [screenFocusKey, setScreenFocusKey] = useState(0);
   const scrollViewRef = useRef(null);
   const scrollYRef = useRef(0);
   const token = useSelector(state => state.authConfig.token);
@@ -116,53 +118,43 @@ const Study = () => {
     }
   }, [route.params?.selectedOption, optionValues]);
 
-  useEffect(() => {
+  const fetchStudyModules = useCallback(async () => {
     if (!token) {
       setCourses([]);
       setLoadingCourses(false);
       return;
     }
 
-    let cancelled = false;
+    setLoadingCourses(true);
+    try {
+      const response = await ApiRequest({
+        type: 'get_data',
+        table_name: 'courses',
+        for_user: '1',
+        user_id: token,
+        limit: '100',
+      });
+      console.log('[STUDY] courses response', response);
 
-    const fetchStudyModules = async () => {
-      setLoadingCourses(true);
-      try {
-        const response = await ApiRequest({
-          type: 'get_data',
-          table_name: 'courses',
-          for_user: '1',
-          user_id: token,
-          limit: '100',
-        });
-        console.log('response', response);
-
-        if (cancelled) {
-          return;
-        }
-
-        if (response?.status === 200) {
-          setCourses(response.data?.data ?? []);
-        } else {
-          setCourses([]);
-        }
-      } catch {
-        if (!cancelled) {
-          setCourses([]);
-        }
-      } finally {
-        if (!cancelled) {
-          setLoadingCourses(false);
-        }
+      if (response?.status === 200) {
+        setCourses(response.data?.data ?? []);
+      } else {
+        setCourses([]);
       }
-    };
-
-    fetchStudyModules();
-
-    return () => {
-      cancelled = true;
-    };
+    } catch {
+      setCourses([]);
+    } finally {
+      setLoadingCourses(false);
+    }
   }, [token]);
+
+  // Every time user lands on Study: reload API + collapse open lesson lists
+  useFocusEffect(
+    useCallback(() => {
+      setScreenFocusKey(prev => prev + 1);
+      fetchStudyModules();
+    }, [fetchStudyModules]),
+  );
 
   const studyModulesData = useMemo(() => {
     return courses
@@ -295,6 +287,7 @@ const Study = () => {
               token={token}
               currentLanguage={currentLanguage}
               selectedOption={selectedOption}
+              screenFocusKey={screenFocusKey}
               onRequestScrollIntoView={handleScrollCardIntoView}
             />
           ))

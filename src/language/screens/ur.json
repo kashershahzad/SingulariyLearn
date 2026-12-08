@@ -84,7 +84,16 @@
     "errorTitle": "خرابی",
     "paymentFailed": "ادائیگی ناکام",
     "unableToComplete": "ادائیگی مکمل نہیں ہو سکی",
-    "missingAppleProduct": "اس کورس کے لیے ایپل پروڈکٹ آئی ڈی موجود نہیں ہے۔"
+    "missingAppleProduct": "اس کورس کے لیے ایپل پروڈکٹ آئی ڈی موجود نہیں ہے۔",
+    "promoCode": "پرومو کوڈ",
+    "promoSubtitle": "خریداری سے پہلے رعایت کے لیے پرومو کوڈ درج کریں۔",
+    "promoApply": "لگائیں",
+    "promoRemove": "ہٹائیں",
+    "promoRequired": "براہ کرم پرومو کوڈ درج کریں۔",
+    "promoLoginRequired": "پرومو کوڈ لگانے کے لیے لاگ اِن کریں۔",
+    "promoInvalid": "غلط یا میعاد ختم پرومو کوڈ۔",
+    "promoApplied": "پرومو کوڈ کامیابی سے لگ گیا۔",
+    "promoFailed": "پرومو کوڈ تصدیق نہیں ہو سکا۔ دوبارہ کوشش کریں۔"
   },
   "enrolledCourses": {
     "title": "اندراج شدہ کورسز",

@@ -261,6 +261,9 @@ const CourseDetialNew = () => {
       },
       videoWrapper: {
         marginTop: 20,
+        height: 220,
+        borderRadius: 16,
+        overflow: 'hidden',
       },
       quizActions: {
         marginTop: 20,
@@ -707,7 +710,6 @@ const CourseDetialNew = () => {
           <VideoPlayer
             source={{uri: videoUrl}}
             style={styles.videoWrapper}
-            repeat
           />
         )}
 

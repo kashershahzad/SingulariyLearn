@@ -1,9 +1,4 @@
-import {
-  Dimensions,
-  StyleSheet,
-  View,
-  TouchableOpacity,
-} from 'react-native';
+import {StyleSheet, View, TouchableOpacity} from 'react-native';
 import React from 'react';
 import {useTranslation} from 'react-i18next';
 import ImageFast from '../../../components/ImageFast';
@@ -12,12 +7,6 @@ import CustomText from '../../../components/CustomText';
 import fonts from '../../../assets/fonts';
 import {useNavigation} from '@react-navigation/native';
 import {pushStackScreen} from '../../../navigation/pushStackScreen';
-
-const SCREEN_WIDTH = Dimensions.get('window').width;
-const GRID_SIDE_PAD = 20;
-const GRID_GAP = 10;
-const COMPACT_CARD_WIDTH =
-  (SCREEN_WIDTH - GRID_SIDE_PAD * 2 - GRID_GAP) / 2;
 
 const TrendingCard = ({
   courseId,
@@ -88,8 +77,8 @@ const TrendingCard = ({
           />
         </View>
 
-        <View style={styles.body}>
-          <View style={styles.titleBlock}>
+        <View style={[styles.body, compact && styles.bodyCompact]}>
+          <View style={[styles.titleBlock, compact && styles.titleBlockCompact]}>
             <CustomText
               label={title}
               fontFamily={fonts.jakartaBold}
@@ -111,20 +100,23 @@ const TrendingCard = ({
             removeTranslation
           />
 
-          <View style={styles.footer}>
-            <CustomText
-              label={price || '$0.00'}
-              fontFamily={fonts.jakartaBold}
-              fontSize={compact ? 13 : 16}
-              color="#1B1B24"
-              numberOfLines={1}
-              removeTranslation
-            />
+          <View style={[styles.footer, compact && styles.footerCompact]}>
+            <View style={compact ? styles.priceWrapCompact : styles.priceWrap}>
+              <CustomText
+                label={price || '$0.00'}
+                fontFamily={fonts.jakartaBold}
+                fontSize={compact ? 18 : 16}
+                color="#1B1B24"
+                numberOfLines={1}
+                removeTranslation
+              />
+            </View>
             <TouchableOpacity
               activeOpacity={0.85}
               onPress={handleActionPress}
               style={[
                 styles.actionBtn,
+                compact && styles.actionBtnCompact,
                 isPurchased ? styles.purchasedBtn : styles.viewBtn,
               ]}
               hitSlop={{top: 8, bottom: 8, left: 8, right: 8}}>
@@ -135,7 +127,7 @@ const TrendingCard = ({
                     : 'screens.landing.viewCourse'
                 }
                 fontFamily={fonts.jakartaSemiBold}
-                fontSize={10}
+                fontSize={compact ? 11 : 10}
                 color={isPurchased ? '#0298EF' : '#FFFFFF'}
                 numberOfLines={1}
               />
@@ -155,7 +147,8 @@ const styles = StyleSheet.create({
     marginRight: 20,
   },
   wrapperCompact: {
-    width: COMPACT_CARD_WIDTH,
+    width: '48%',
+    maxWidth: '48%',
     marginRight: 0,
     marginVertical: 0,
   },
@@ -167,7 +160,7 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   containerCompact: {
-    flex: 1,
+    width: '100%',
   },
   imageClip: {
     width: '100%',
@@ -186,9 +179,15 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingBottom: 10,
   },
+  bodyCompact: {
+    paddingBottom: 12,
+  },
   titleBlock: {
     minHeight: 32,
     justifyContent: 'flex-start',
+  },
+  titleBlockCompact: {
+    minHeight: 32,
   },
   footer: {
     flexDirection: 'row',
@@ -197,13 +196,33 @@ const styles = StyleSheet.create({
     marginTop: 8,
     gap: 6,
   },
+  footerCompact: {
+    flexDirection: 'column',
+    alignItems: 'stretch',
+    gap: 6,
+    marginTop: 6,
+  },
+  priceWrap: {
+    flex: 1,
+    minWidth: 0,
+    marginRight: 4,
+  },
+  priceWrapCompact: {
+    width: '100%',
+  },
   actionBtn: {
-    height: 30,
+    minHeight: 30,
     borderRadius: 8,
-    paddingHorizontal: 8,
+    paddingHorizontal: 10,
+    paddingVertical: 6,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
+  },
+  actionBtnCompact: {
+    width: '100%',
+    minHeight: 34,
+    paddingVertical: 8,
   },
   viewBtn: {
     backgroundColor: '#0298EF',

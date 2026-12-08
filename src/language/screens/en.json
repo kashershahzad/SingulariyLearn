@@ -80,12 +80,22 @@
     "fallbackCourseTitle": "Course",
     "paymentMethodApple": "Apple In-App Purchase",
     "paymentMethodStripe": "Stripe",
+    "paymentMethodPromo": "Promo Code",
     "paymentConfirmed": "Payment confirmed",
     "errorTitle": "Error",
     "paymentFailed": "Payment failed",
     "unableToComplete": "Unable to complete payment",
     "missingAppleProduct": "This course does not have an Apple product ID.",
-    "productNotFound": "This course was not found on the App Store."
+    "productNotFound": "This course was not found on the App Store.",
+    "promoCode": "Promo Code",
+    "promoSubtitle": "Enter a promo code before purchase to apply a discount.",
+    "promoApply": "Apply",
+    "promoRemove": "Remove",
+    "promoRequired": "Please enter a promo code.",
+    "promoLoginRequired": "Please log in to apply a promo code.",
+    "promoInvalid": "Invalid or expired promo code.",
+    "promoApplied": "Promo code applied successfully.",
+    "promoFailed": "Unable to verify promo code. Please try again."
   },
   "enrolledCourses": {
     "title": "Enrolled Courses",
