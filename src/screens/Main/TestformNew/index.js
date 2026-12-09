@@ -35,6 +35,41 @@ import {
 } from '../../../utils/courseBookmark';
 import {useTheme, useThemedStyles} from '../../../theme/useTheme';
 import {toApiLanguageCode} from '../../../language/normalizeLanguageCode';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+const STUDY_DISPLAY_LANGS_KEY = 'study_display_languages';
+
+const loadSavedStudyLangs = async () => {
+  try {
+    const raw = await AsyncStorage.getItem(STUDY_DISPLAY_LANGS_KEY);
+    if (!raw) {
+      return null;
+    }
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed) || !parsed.length) {
+      return null;
+    }
+    return parsed
+      .map(code => String(code || '').toLowerCase().trim())
+      .filter(Boolean);
+  } catch {
+    return null;
+  }
+};
+
+const saveStudyLangs = async codes => {
+  try {
+    if (!Array.isArray(codes) || !codes.length) {
+      return;
+    }
+    await AsyncStorage.setItem(
+      STUDY_DISPLAY_LANGS_KEY,
+      JSON.stringify(codes),
+    );
+  } catch {
+    // ignore persistence errors
+  }
+};
 
 const renderTestHeader = (
   title,
@@ -1136,6 +1171,7 @@ const TestformNew = () => {
     const code = String(currentLanguage || 'en').toLowerCase();
     return code === 'en' ? ['en'] : ['en', code];
   });
+  const studyLangsHydratedRef = useRef(false);
   const audioRef = useRef(null);
   const allAnswersRef = useRef([]);
   const questionsUiRef = useRef([]);
@@ -1157,10 +1193,44 @@ const TestformNew = () => {
   useEffect(() => {
     if (!isStudyMode) {
       // Practice / Mockup: single language from app setting
+      studyLangsHydratedRef.current = false;
       const code = String(currentLanguage || 'en').toLowerCase();
       setSelectedLangCodes([code]);
     }
   }, [currentLanguage, isStudyMode]);
+
+  // Study mode: restore last selected display languages from local storage
+  useEffect(() => {
+    if (!isStudyMode) {
+      return undefined;
+    }
+    let cancelled = false;
+    const hydrateStudyLangs = async () => {
+      const saved = await loadSavedStudyLangs();
+      if (cancelled) {
+        return;
+      }
+      if (saved?.length) {
+        setSelectedLangCodes(saved);
+      }
+      studyLangsHydratedRef.current = true;
+    };
+    hydrateStudyLangs();
+    return () => {
+      cancelled = true;
+    };
+  }, [isStudyMode]);
+
+  // Study mode: persist display language selection
+  useEffect(() => {
+    if (!isStudyMode || !studyLangsHydratedRef.current) {
+      return;
+    }
+    if (!selectedLangCodes.length) {
+      return;
+    }
+    saveStudyLangs(selectedLangCodes);
+  }, [selectedLangCodes, isStudyMode]);
 
   // Study mode: fetch available languages & allow bilingual display
   useEffect(() => {
@@ -1203,11 +1273,16 @@ const TestformNew = () => {
           unique.unshift({code: 'en', title: 'English'});
         }
         setAvailableLanguages(unique);
+        const saved = await loadSavedStudyLangs();
+        if (cancelled) {
+          return;
+        }
         setSelectedLangCodes(prev => {
-          const valid = prev.filter(code =>
+          const source = saved?.length ? saved : prev;
+          const valid = source.filter(code =>
             unique.some(l => l.code === code),
           );
-          if (valid.length > 1) {
+          if (valid.length) {
             return valid;
           }
           const hasEn = unique.some(l => l.code === 'en');
@@ -1219,11 +1294,9 @@ const TestformNew = () => {
           if (unique.some(l => l.code === appLang) && appLang !== 'en' && hasEn) {
             return ['en', appLang];
           }
-          if (valid.length) {
-            return valid;
-          }
           return hasEn ? ['en'] : unique[0] ? [unique[0].code] : ['en'];
         });
+        studyLangsHydratedRef.current = true;
       } catch (error) {
         console.error('languages fetch error:', error);
         if (!cancelled) {
@@ -1231,6 +1304,7 @@ const TestformNew = () => {
             {code: 'en', title: 'English'},
             {code: 'ur', title: 'Urdu'},
           ]);
+          studyLangsHydratedRef.current = true;
         }
       }
     };
