@@ -1131,6 +1131,7 @@ const TestformNew = () => {
     courseId,
     is_mockup,
     is_study,
+    is_quickquiz,
     bookmarkReview,
     questionId: bookmarkQuestionIdParam,
     bookmarkQuestion: bookmarkQuestionRaw,
@@ -1141,6 +1142,8 @@ const TestformNew = () => {
     is_mockup === '1' || is_mockup === 1 || is_mockup === true;
   const isStudyMode =
     is_study === '1' || is_study === 1 || is_study === true;
+  const isQuickQuiz =
+    is_quickquiz === '1' || is_quickquiz === 1 || is_quickquiz === true;
   const isBookmarkReview =
     bookmarkReview === true || bookmarkReview === 1 || bookmarkReview === '1';
   const questionsLangCode = toApiLanguageCode(currentLanguage);
@@ -1492,7 +1495,9 @@ const TestformNew = () => {
         return;
       }
 
-      const canLoad = isMockupTest
+      const canLoad = isQuickQuiz
+        ? Boolean(token)
+        : isMockupTest
         ? Boolean(activeCourseId && activeCourseId !== '0' && token)
         : Boolean(lessonId && token);
 
@@ -1509,7 +1514,15 @@ const TestformNew = () => {
       }
       setContinueHoldActive(false);
       try {
-        const body = isMockupTest
+        const body = isQuickQuiz
+          ? {
+              type: 'get_data',
+              table_name: 'questions',
+              is_quickquiz: 1,
+              user_id: String(token),
+              lang_code: questionsLangCode,
+            }
+          : isMockupTest
           ? {
               type: 'get_data',
               table_name: 'questions',
@@ -1587,7 +1600,7 @@ const TestformNew = () => {
         // First page used last_id: 0 — next pages use 1, 2, 3, ...
         lastIdRef.current = 0;
         hasMoreQuestionsRef.current =
-          isMockupTest || isStudyMode
+          isMockupTest || isStudyMode || isQuickQuiz
             ? false
             : apiTotalQuestions > 0
             ? ui.length < apiTotalQuestions
@@ -1622,6 +1635,7 @@ const TestformNew = () => {
     currentLanguage,
     isMockupTest,
     isStudyMode,
+    isQuickQuiz,
     isBookmarkReview,
     bookmarkQuestionIdParam,
     bookmarkQuestionRaw,
@@ -1641,6 +1655,7 @@ const TestformNew = () => {
     if (
       isMockupTest ||
       isStudyMode ||
+      isQuickQuiz ||
       isBookmarkReview ||
       loadingMoreRef.current ||
       !hasMoreQuestionsRef.current ||
@@ -1855,8 +1870,13 @@ const TestformNew = () => {
       is_correct: isCorrect ? '1' : '0',
       is_skipped: isSkipped ? '1' : '0',
       course_id: String(activeCourseId),
-      test_type: isMockupTest ? 'mockup' : 'practice',
+      test_type: isMockupTest
+        ? 'mockup'
+        : isQuickQuiz
+        ? 'quickquiz'
+        : 'practice',
       time_spent: String(Math.max(0, Math.round(timeSpentSec))),
+      ...(isQuickQuiz ? {is_quickquiz: '1'} : {}),
     };
     // console.log('body', body);
 
@@ -1905,6 +1925,7 @@ const TestformNew = () => {
         average_time: String(Math.round(averageTime)),
         questions: JSON.stringify(questionsForApi),
         ...(isMockupTest ? {is_mockup: '1'} : {}),
+        ...(isQuickQuiz ? {is_quickquiz: '1'} : {}),
         ...(lessonId ? {lesson_id: String(lessonId)} : {}),
       };
       // console.log('body', body);
@@ -1920,6 +1941,7 @@ const TestformNew = () => {
           permitId: activePermitId,
           permit_id: activePermitId,
           isMockupTest,
+          isQuickQuiz,
           course_id: activeCourseId,
           courseId: activeCourseId,
           lessonId,

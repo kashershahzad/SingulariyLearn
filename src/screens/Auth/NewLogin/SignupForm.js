@@ -1,6 +1,7 @@
 import {StyleSheet, View} from 'react-native';
 import React, {useState} from 'react';
 import {Formik} from 'formik';
+import * as yup from 'yup';
 import LinearGradient from 'react-native-linear-gradient';
 import CustomText from '../../../components/CustomText';
 import fonts from '../../../assets/fonts';
@@ -24,17 +25,35 @@ const SignupForm = ({onSwitchToLogin, onNext, initialValues}) => {
     confirmPassword: initialValues?.password || '',
   };
 
-  const handleSubmit = async values => {
-    if (values.password !== values.confirmPassword) {
-      ToastMessage(t('passwordsMustMatch') || 'Passwords do not match');
-      return;
-    }
+  const signupSchema = yup.object().shape({
+    firstName: yup
+      .string()
+      .trim()
+      .required(t('firstNameRequired') || 'First name is required'),
+    lastName: yup
+      .string()
+      .trim()
+      .required(t('lastNameRequired') || 'Last name is required'),
+    email: yup
+      .string()
+      .trim()
+      .email(t('invalidEmail') || 'Please enter a valid email')
+      .required(t('emailRequired') || 'Email is required'),
+    password: yup
+      .string()
+      .min(6, t('passwordMinLength') || 'Password must be at least 6 characters')
+      .required(t('passwordRequired') || 'Password is required'),
+    confirmPassword: yup
+      .string()
+      .oneOf(
+        [yup.ref('password')],
+        t('passwordsMustMatch') || 'Passwords do not match',
+      )
+      .required(t('confirmPasswordRequired') || 'Confirm password is required'),
+  });
 
+  const handleSubmit = async values => {
     const email = values.email.trim();
-    if (!email) {
-      ToastMessage(t('emailRequired') || 'Email is required');
-      return;
-    }
 
     setLoading(true);
     try {
@@ -98,12 +117,15 @@ const SignupForm = ({onSwitchToLogin, onNext, initialValues}) => {
       <Formik
         enableReinitialize
         initialValues={formInitialValues}
+        validationSchema={signupSchema}
         onSubmit={handleSubmit}>
         {({
           handleChange,
           handleBlur,
           handleSubmit,
           values,
+          errors,
+          touched,
           setFieldValue,
         }) => (
           <View style={{marginTop: 15}}>
@@ -119,6 +141,7 @@ const SignupForm = ({onSwitchToLogin, onNext, initialValues}) => {
                 value={values.firstName}
                 onChangeText={handleChange('firstName')}
                 onBlur={handleBlur('firstName')}
+                error={touched.firstName && errors.firstName}
               />
               <CustomInput
                 withLabel={t('lastName')}
@@ -131,6 +154,7 @@ const SignupForm = ({onSwitchToLogin, onNext, initialValues}) => {
                 value={values.lastName}
                 onChangeText={handleChange('lastName')}
                 onBlur={handleBlur('lastName')}
+                error={touched.lastName && errors.lastName}
               />
             </View>
 
@@ -146,6 +170,7 @@ const SignupForm = ({onSwitchToLogin, onNext, initialValues}) => {
               onBlur={handleBlur('email')}
               keyboardType="email-address"
               autoCapitalize="none"
+              error={touched.email && errors.email}
             />
 
             <CountryPhoneInput
@@ -169,6 +194,7 @@ const SignupForm = ({onSwitchToLogin, onNext, initialValues}) => {
               onChangeText={handleChange('password')}
               onBlur={handleBlur('password')}
               autoCapitalize="none"
+              error={touched.password && errors.password}
             />
 
             <CustomInput
@@ -183,6 +209,7 @@ const SignupForm = ({onSwitchToLogin, onNext, initialValues}) => {
               onChangeText={handleChange('confirmPassword')}
               onBlur={handleBlur('confirmPassword')}
               autoCapitalize="none"
+              error={touched.confirmPassword && errors.confirmPassword}
             />
 
             <LinearGradient
